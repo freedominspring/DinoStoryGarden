@@ -1,0 +1,16 @@
+/outputs/
+/work/
+/game/safari/assets/model-data.js
+/android/app/src/main/assets/game/
+**/.gradle/
+**/build/
+**/local.properties
+**/__pycache__/
+**/node_modules/
+*.apk
+*.exe
+*.zip
+*.jks
+*.keystore
+**/signing.properties
+!android/gradle/wrapper/gradle-wrapper.jar

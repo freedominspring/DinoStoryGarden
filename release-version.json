@@ -1,0 +1,8 @@
+{
+  "game": "Dino Story Garden",
+  "version": "1.0.0",
+  "androidVersionCode": 1,
+  "windowsSetupFilename": "DinoStoryGarden-Setup-latest.exe",
+  "androidFilename": "DinoStoryGarden-Android-latest.apk",
+  "backupDirectory": "DINO_BACKUP_DIR"
+}

@@ -1,0 +1,46 @@
+plugins { id 'com.android.application' }
+
+def signingFilePath = providers.gradleProperty('signingProperties').orElse(
+        providers.environmentVariable('DINO_SIGNING_PROPERTIES')).getOrElse('')
+def releaseKey = new Properties()
+if (signingFilePath && file(signingFilePath).isFile()) {
+    file(signingFilePath).withInputStream { releaseKey.load(it) }
+}
+
+android {
+    namespace 'com.dinostorygarden.tapping'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+    defaultConfig {
+        applicationId 'com.dinostorygarden.tapping'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+    signingConfigs {
+        release {
+            if (!releaseKey.isEmpty()) {
+                storeFile file(releaseKey.getProperty('storeFile'))
+                storePassword releaseKey.getProperty('storePassword')
+                keyAlias releaseKey.getProperty('keyAlias')
+                keyPassword releaseKey.getProperty('keyPassword')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (!releaseKey.isEmpty()) signingConfig signingConfigs.release
+        }
+        debug { applicationIdSuffix '.debug'; versionNameSuffix '-debug' }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint { abortOnError true; checkReleaseBuilds true }
+}
+
+dependencies { implementation 'androidx.webkit:webkit:1.12.1' }

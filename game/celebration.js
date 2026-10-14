@@ -1,0 +1,286 @@
+/* A short sprite celebration. Logical canvas coordinates are 1280 by 720.
+ * The parent owns the canvas DPR transform, pause state, and sound.
+ * Atlas: three costume columns and upright / left kick / right kick rows.
+ */
+(function (root, factory) {
+  'use strict';
+  const DinoParty = factory();
+  root.DinoParty = DinoParty;
+  if (typeof module === 'object' && module.exports) module.exports = DinoParty;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const WIDTH = 1280, HEIGHT = 720, TAU = Math.PI * 2;
+  const CENTER_X = 640, CENTER_Y = 367, SPRITE_SIZE = 440;
+  const BEAT = 0.28, DANCE_DELAY = 0.4;
+  const COLORS = ['#efb957', '#8dbb82', '#df947e', '#faf0ba', '#8bbdc1'];
+  const POSES = [
+    [0, 1, 0, 2], // Stomp.
+    [1, 0, 2, 0], // Wiggle.
+    [1, 1, 2, 2], // Disco.
+    [0, 1, 0, 2], // Hop.
+    [0, 1, 2, 0]  // Twirl.
+  ];
+  const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+  const smooth = value => { const t = clamp(value, 0, 1); return t * t * (3 - 2 * t); };
+
+  function ellipse(ctx, x, y, rx, ry, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, TAU);
+    ctx.fill();
+  }
+
+  function roundedRect(ctx, x, y, width, height, radius, color) {
+    const r = Math.min(radius, width / 2, height / 2);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + width, y, x + width, y + height, r);
+    ctx.arcTo(x + width, y + height, x, y + height, r);
+    ctx.arcTo(x, y + height, x, y, r);
+    ctx.arcTo(x, y, x + width, y, r);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function musicNote(ctx, x, y, size, angle, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = size * 0.12;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -size);
+    ctx.lineTo(size * 0.48, -size * 0.8);
+    ctx.stroke();
+    ellipse(ctx, -size * 0.19, size * 0.02, size * 0.28, size * 0.18, color);
+    ctx.restore();
+  }
+
+  class DinoParty {
+    constructor(canvas, options = {}) {
+      if (!canvas || typeof canvas.getContext !== 'function') {
+        throw new TypeError('DinoParty needs a canvas.');
+      }
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
+      if (!this.ctx) throw new Error('A 2D canvas context is required.');
+      this.getImage = typeof options.getImage === 'function' ? options.getImage : () => null;
+      this.getReducedMotion = typeof options.getReducedMotion === 'function' ? options.getReducedMotion : () => false;
+      this.duration = options.duration === undefined ? 3.05 : options.duration;
+      this.active = false;
+      this.elapsed = 0;
+      this.variant = 0;
+      this.dance = 0;
+      this.frame = 0;
+      this._lastChoice = -1;
+      this._confetti = [];
+      this.canvas.hidden = true;
+    }
+
+    get duration() { return this._duration; }
+
+    set duration(value) {
+      if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+        throw new RangeError('Celebration duration must be a positive number of seconds.');
+      }
+      this._duration = value;
+    }
+
+    start() {
+      // Select among all 15 pairs, excluding the preceding pair after the first.
+      let choice = Math.floor(Math.random() * (this._lastChoice < 0 ? 15 : 14));
+      if (this._lastChoice >= 0 && choice >= this._lastChoice) choice += 1;
+      this._lastChoice = choice;
+      this.variant = Math.floor(choice / 5);
+      this.dance = choice % 5;
+      this.elapsed = 0;
+      this.frame = 0;
+      this.active = true;
+      this._confetti = Array.from({ length: 38 }, (_, index) => ({
+        x: CENTER_X + (Math.random() - 0.5) * 260,
+        y: 248 + Math.random() * 55,
+        vx: (Math.random() - 0.5) * 215,
+        vy: -70 - Math.random() * 95,
+        size: 4 + Math.random() * 5,
+        angle: Math.random() * TAU,
+        spin: (Math.random() - 0.5) * 3,
+        delay: 0.34 + Math.random() * 0.3,
+        color: COLORS[index % COLORS.length],
+        shape: index % 3
+      }));
+      this.canvas.hidden = false;
+      return this.getState();
+    }
+
+    update(dt) {
+      if (typeof dt !== 'number' || !Number.isFinite(dt) || dt < 0) {
+        throw new RangeError('Celebration dt must be a finite nonnegative number.');
+      }
+      if (!this.active) return;
+      this.elapsed = Math.min(this.duration, this.elapsed + dt);
+      this.frame = this._pose(Boolean(this.getReducedMotion()));
+      if (this.elapsed >= this.duration) this.clear();
+    }
+
+    clear() {
+      this.active = false;
+      this.ctx.clearRect(0, 0, WIDTH, HEIGHT);
+      this.canvas.hidden = true;
+    }
+
+    getState() {
+      return {
+        active: this.active, elapsed: this.elapsed, duration: this.duration,
+        variant: this.variant, dance: this.dance, frame: this.frame
+      };
+    }
+
+    _pose(reduced) {
+      if (this.elapsed < DANCE_DELAY) return 0;
+      const time = this.elapsed - DANCE_DELAY;
+      if (reduced) return [0, 1, 0, 2][Math.floor(time / 0.72) % 4];
+      return POSES[this.dance][Math.floor(time / BEAT) % 4];
+    }
+
+    _movement(reduced) {
+      const time = Math.max(0, this.elapsed - DANCE_DELAY);
+      const phase = time * TAU / (BEAT * 2);
+      const motion = { x: 0, y: 0, angle: 0, sx: 1, sy: 1 };
+      if (reduced || this.elapsed < DANCE_DELAY) return motion;
+      if (this.dance === 0) {
+        const stomp = Math.abs(Math.sin(phase));
+        motion.x = Math.sin(phase / 2) * 9;
+        motion.y = -stomp * 13;
+        motion.angle = Math.sin(phase / 2) * 0.045;
+        motion.sx = 1 + (1 - stomp) * 0.035;
+        motion.sy = 1 - (1 - stomp) * 0.025;
+      } else if (this.dance === 1) {
+        motion.x = Math.sin(phase) * 20;
+        motion.angle = Math.sin(phase) * 0.14;
+        motion.sx = 1 + Math.cos(phase * 2) * 0.025;
+      } else if (this.dance === 2) {
+        motion.x = Math.sin(phase / 2) * 34;
+        motion.y = -Math.abs(Math.sin(phase)) * 7;
+        motion.angle = Math.sin(phase / 2) * 0.15;
+      } else if (this.dance === 3) {
+        motion.y = -Math.abs(Math.sin(phase / 2)) * 62;
+        motion.angle = Math.sin(phase / 2) * 0.07;
+        motion.sx = 1 - Math.abs(Math.sin(phase / 2)) * 0.04;
+        motion.sy = 1 + Math.abs(Math.sin(phase / 2)) * 0.035;
+      } else {
+        // One readable full turn, centered on the body rather than the feet.
+        motion.angle = TAU * smooth((time - 0.28) / 1.48);
+        motion.y = -Math.sin(clamp((time - 0.28) / 1.48, 0, 1) * Math.PI) * 23;
+      }
+      return motion;
+    }
+
+    _drawStage(alpha, reduced) {
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const glow = ctx.createRadialGradient(CENTER_X, 370, 100, CENTER_X, 370, 330);
+      glow.addColorStop(0, '#fff7dbbb');
+      glow.addColorStop(0.72, '#fff7db50');
+      glow.addColorStop(1, '#fff7db00');
+      ctx.fillStyle = glow;
+      ctx.fillRect(270, 65, 740, 610);
+      roundedRect(ctx, 417, 574, 446, 39, 20, '#b2ca98cc');
+      roundedRect(ctx, 422, 570, 436, 27, 16, '#fff1c8ed');
+      ellipse(ctx, CENTER_X, 578, 152, 13, '#74936935');
+      for (let i = 0; i < 5; i += 1) {
+        const side = i % 2 ? 1 : -1;
+        const y = 238 + i * 58;
+        const drift = reduced ? 0 : Math.sin(this.elapsed * 2.2 + i) * 8;
+        musicNote(ctx, CENTER_X + side * (215 + (i % 3) * 20), y + drift,
+          23 + (i % 2) * 4, side * 0.16, COLORS[(i + this.variant) % COLORS.length]);
+      }
+      ctx.restore();
+    }
+
+    _drawConfetti(alpha, reduced) {
+      const ctx = this.ctx;
+      const pieces = reduced ? this._confetti.slice(0, 8) : this._confetti;
+      for (const piece of pieces) {
+        const age = this.elapsed - piece.delay;
+        if (age < 0) continue;
+        const x = reduced ? piece.x + piece.vx * 0.85 : piece.x + piece.vx * age;
+        const y = reduced ? piece.y + 30 : piece.y + piece.vy * age + 68 * age * age;
+        ctx.save();
+        ctx.globalAlpha = alpha * (reduced ? 0.58 : 0.82) * smooth(age / 0.18);
+        ctx.translate(x, y);
+        ctx.rotate(piece.angle + (reduced ? 0 : piece.spin * age));
+        if (piece.shape === 0) {
+          ellipse(ctx, 0, 0, piece.size * 0.55, piece.size * 0.55, piece.color);
+        } else {
+          roundedRect(ctx, -piece.size / 2, -piece.size / 2,
+            piece.size, piece.size * (piece.shape === 1 ? 1.7 : 0.6), 2, piece.color);
+        }
+        ctx.restore();
+      }
+    }
+
+    _drawFallback() {
+      // Keep the celebration friendly and readable while its image loads.
+      const ctx = this.ctx;
+      const colors = ['#7eaf68', '#d996af', '#dfab66'];
+      const color = colors[this.variant];
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(-45, 102);
+      ctx.quadraticCurveTo(-155, 148, -173, 70);
+      ctx.quadraticCurveTo(-102, 106, -71, 15);
+      ctx.closePath();
+      ctx.fill();
+      ellipse(ctx, -6, 49, 77, 110, color);
+      roundedRect(ctx, -63, 129, 45, 50, 17, color);
+      roundedRect(ctx, 23, 129, 46, 50, 17, color);
+      roundedRect(ctx, -56, -143, 155, 119, 39, color);
+      roundedRect(ctx, 35, -98, 95, 55, 24, color);
+      ellipse(ctx, -2, 59, 43, 64, '#e9edbc');
+      roundedRect(ctx, 47, 10, 47, 20, 10, color);
+      ellipse(ctx, 45, -111, 13, 17, '#fff9df');
+      ellipse(ctx, 49, -110, 5, 8, '#294f40');
+      ctx.strokeStyle = '#476747'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(92, -70, 18, 0.25, 2.2); ctx.stroke();
+    }
+
+    draw() {
+      const ctx = this.ctx;
+      ctx.clearRect(0, 0, WIDTH, HEIGHT);
+      if (!this.active) return;
+      const reduced = Boolean(this.getReducedMotion());
+      this.frame = this._pose(reduced);
+      const entrance = clamp(this.elapsed / Math.min(0.35, this.duration * 0.2), 0, 1);
+      const exit = clamp((this.duration - this.elapsed) / Math.min(0.48, this.duration * 0.25), 0, 1);
+      const alpha = smooth(entrance) * smooth(exit);
+      const pop = reduced ? 1 : 0.7 + 0.3 * smooth(entrance) + Math.sin(entrance * Math.PI) * 0.1;
+      this._drawStage(alpha, reduced);
+      this._drawConfetti(alpha, reduced);
+
+      const motion = this._movement(reduced);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(CENTER_X + motion.x, CENTER_Y + motion.y);
+      ctx.rotate(motion.angle);
+      ctx.scale(pop * motion.sx, pop * motion.sy);
+      const image = this.getImage();
+      const width = image && (image.naturalWidth || image.width);
+      const height = image && (image.naturalHeight || image.height);
+      if (image && width > 0 && height > 0 && image.complete !== false) {
+        const cellWidth = width / 3, cellHeight = height / 3;
+        ctx.drawImage(image, this.variant * cellWidth, this.frame * cellHeight,
+          cellWidth, cellHeight, -SPRITE_SIZE / 2, -SPRITE_SIZE / 2, SPRITE_SIZE, SPRITE_SIZE);
+      } else {
+        this._drawFallback();
+      }
+      ctx.restore();
+    }
+  }
+
+  return DinoParty;
+});

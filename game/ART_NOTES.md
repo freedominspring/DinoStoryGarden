@@ -1,0 +1,27 @@
+# AI game artwork
+
+Generated with the built-in image generation tool for this game. The transparent PNG alpha channels are preserved. The game uses the atlases directly and animates them with frame changes, rotation, squash, hops, and particles.
+
+- `assets/dinosaurs.png`: six sprite poses, three columns by two rows; Pip, Nori, and Roo.
+- `assets/orbs.png`: three rotating targets, in one horizontal atlas.
+- `assets/garden.png`: the garden background.
+- `assets/trex-party.png`: three silly T. rex costumes, each with three dance poses, generated with the built-in image tool on October 8, 2026.
+
+## Exact generation prompts
+
+### Asset 4 — T. rex win party (October 8, 2026)
+
+Use case: illustration-story. Asset type: transparent 2D animation sprite atlas for a dinosaur tapping game. Create exactly NINE full-body baby Tyrannosaurus rex sprites in a perfectly regular 3-column by 3-row square grid, equal 512x512 cells, overall1536x1536. Three distinct silly friendly T-rexes: column1 mint green T-rex wearing a tiny colorful party cone hat; column2 bubblegum pink T-rex wearing oversize playful star sunglasses; column3 tangerine orange T-rex wearing a turquoise exercise headband. Repeat the SAME respective character and costume consistently down each column. Row1 upright delighted dance-ready pose, tiny arms raised, big cheerful grin. Row2 energetic left-foot kick, body leaning a little to its left, tiny arms dancing. Row3 energetic right-foot kick, leaning to its right, tiny arms in opposite dancing gesture. Each T-rex unmistakably a cute Tyrannosaurus: big broad head, very tiny two-finger arms, strong back legs, long thick tail; keep all body parts in cell. Charming wacky expression, toddler-friendly, no fear, no aggression. Polished soft clay-toy children's storybook render, rounded compact proportions, big expressive eyes, bright harmonious colors, warm soft highlights, crisp cutout silhouette, matches a mint/teal dinosaur garden game. All9 completecharacters centered in respectivecell with sharedbaseline, identicalscale, at least12percentclear margin around each, no sprite crosses grid boundaries. Actual transparent alpha background, no checkerboard drawn, no ground or scenery, no cast shadows outside characters, no labels, no letters, no text, no gridlines, no watermark.
+
+### Asset 1
+
+Use case: illustration-story. Asset type: transparent 2D game sprite atlas. Create a polished children's dinosaur game SPRITE SHEET with exactly SIX separate full-body dinosaur sprites in a perfectly regular 3 column by 2 row grid. Each cell is equal, no labels or borders. Row 1: column1 Pip a small mint green baby long-neck dinosaur, column2 Nori a round sky blue baby triceratops, column3 Roo a warm apricot baby stegosaurus. Row2: same three characters in precisely same respective columns, delighted celebratory poses with raised feet/arms. Friendly expressive big eyes, chubby compact bodies, tiny rosy cheeks, appealing soft clay-toy/storybook rendered style with crisp clean shapes, warm soft highlights and subtle texture. Each sprite centered in its cell, fully within cell with a 12 percent transparent margin, shared ground baseline, same scale row to row. All six look slightly toward the center or viewer. TRANSPARENT BACKGROUND actual alpha, no checkerboard drawn, no ground plane, no cast shadows outside character, no text, no UI, no objects, no logo. Wide image 1536x1024, three equal square 512x512 cells per row. Production-quality charming videogame sprite art.
+
+### Asset 2
+
+Use case: stylized-concept. Asset type: transparent 2D rotating-target sprite atlas for a toddler dinosaur game. Exactly THREE distinct isolated circular game objects in a single horizontal row of three equal square cells, no labels or borders. Left: beautiful round pale aqua dinosaur egg orb with creamy surface and mint/turquoise large soft spots, completely round silhouette. Middle: charming round golden amber seed pod orb, warm peach and honey colors, a tiny embossed leaf motif, completely round silhouette. Right: warm golden sun orb with a friendly subtle smile, coral cheeks, tiny short soft rays within circular perimeter. Polished tactile clay-toy storybook game style, crisp silhouettes, shaded dimensional round volumes. All objects viewed straight on, identical center and radius within each cell with 15percent transparent margin. Actual transparent background alpha, no checkerboard drawn, no ground, no shadow outside orb, no text, no UI or logo. 1536x512 wide atlas. These will rotate in a 2D game so keep clean readable shapes.
+
+### Asset 3
+
+Use case: illustration-story. Asset type: background painting for fullscreen children's dinosaur arcade game. Beautiful whimsical prehistoric storybook garden at warm morning light. Widescreen 16:9 composition, very pale creamy mint turquoise sky and soft distant aqua hills. Foliage, rounded fern leaves and cozy tropical trees frame far left and far right edges only. Bottom quarter has soft grassy terraced earth, small peach flowers, warm honey colored mushrooms, a tiny turquoise pond far right. The entire central 65percent and upper middle are extremely calm open empty pale sky so a circular gameplay target can be overlaid visibly. Polished soft 2D illustration with tactile paper/clay shading, sophisticated harmonious mint, warm cream, peach, teal color palette. Playful inviting magical place with subtle depth. NO dinosaurs, no characters, no text, no words, no interface, no balls or eggs. Landscape 1536x1024 or 16:9, filled opaque background.
+

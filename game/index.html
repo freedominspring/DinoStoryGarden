@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e6f1dc">
+  <title>Dino Story Garden</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="excitement.css">
+</head>
+<body>
+<main id="game" aria-label="Dino Story Garden game">
+  <canvas id="world" aria-label="Tap to send a leaf to the turning orb. Avoid the coral bumps and leaves already attached."></canvas>
+  <div id="loading" class="loading"><span class="loading-leaf">❧</span><p>Waking up the garden…</p></div>
+  <header id="hud" hidden>
+    <button id="homeButton" class="brand" aria-label="Pause game"><span class="brand-mark"><svg viewBox="0 0 32 40" aria-hidden="true"><path d="M17 3C2 10 0 25 13 32C29 31 33 16 17 3Z" fill="currentColor"/><path d="M17 12L13 38" stroke="#c4d9ae" stroke-width="2" stroke-linecap="round"/></svg></span><span>DINO<br>STORY GARDEN</span></button>
+    <div class="chapter-heading"><span id="chapterLabel" class="eyebrow"></span><div id="chapterDots" class="chapter-dots"></div></div>
+    <div class="toolbar"><button id="soundButton" class="round-button" aria-label="Mute sound" title="Sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 8q5 4 0 8"/></svg></button><button id="fullButton" class="round-button" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button><button id="pauseButton" class="round-button" aria-label="Pause" title="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+  </header>
+  <section id="home" class="home" hidden>
+    <button id="safariButton" class="safari-entry"><small>NEW · TWO PLAYER · 3D</small>Cretaceous safari <span>↗</span></button>
+    <div class="home-copy"><span class="eyebrow home-eyebrow">A LITTLE WORLD OF DISCOVERY</span><h1>Dino<br><span>Story Garden</span></h1><p class="home-description">A tiny tap.<br>A wonderful adventure.</p><button id="playButton" class="primary giant"><span class="play-triangle"></span> Let’s play</button><div class="home-secondary"><button id="shelfButton" class="text-button">Our storybooks <span>↗</span></button><button id="settingsButton" class="text-button">Grown-ups <span>⚙</span></button></div><p id="continueLabel" class="home-note">Tap, click, or press Space</p></div>
+    <button id="rewardButton" class="stamp-home"><span class="stamp-star">★</span><span>Our dinosaur stamps<small id="stampHomeCount">0 of 36 collected</small></span></button>
+    <div class="home-bottom"><span class="tiny-flower">✿</span> 6 little worlds · 36 adventures <span class="dot-divider">•</span> made for playing together</div>
+  </section>
+  <section id="playUI" hidden>
+    <div id="streakBadge" class="streak-badge" aria-live="polite" hidden></div>
+    <div class="word-card"><span class="eyebrow">OUR LITTLE WORD</span><h2 id="wordLabel"></h2><p id="phraseLabel"></p><button id="wordReplay" class="word-replay" aria-label="Show word again">↻ <span>Again</span></button></div>
+    <div class="goal-card"><span class="eyebrow" id="levelLabel"></span><h2 id="goalTitle"></h2><div class="hit-number"><span id="hitCount">0</span><span class="count-separator"> / </span><span id="hitTotal">10</span></div><div id="hitDots" class="hit-dots"></div><p id="goalLabel"></p></div>
+    <div id="feedback" class="feedback" aria-live="polite"></div>
+    <div class="launch-controls"><button id="launchButton" class="primary launch"><svg viewBox="0 0 32 40" aria-hidden="true"><path d="M17 3C2 10 0 25 13 32C29 31 33 16 17 3Z" fill="currentColor"/><path d="M17 12L13 38" stroke="#f8d18f" stroke-width="2" stroke-linecap="round"/></svg> Tap!</button><p id="tapHint">Find a gap · send a leaf</p></div>
+    <div class="mode-indicator" id="modeLabel">Gentle play</div>
+  </section>
+  <canvas id="partyCanvas" width="1280" height="720" role="img" aria-label="A silly T. rex dances to celebrate your win" hidden></canvas>
+  <div id="shade" class="shade" hidden></div>
+  <section id="winPanel" class="panel win-panel" role="dialog" aria-modal="true" aria-labelledby="winTitle" hidden><div class="panel-flower">✿</div><span class="eyebrow" id="winEyebrow">A LITTLE DISCOVERY</span><h2 id="winTitle"></h2><p id="winPhrase" class="big-line"></p><div id="adventureReward" class="adventure-reward"><canvas id="rewardArt" width="120" height="120" aria-label="Your dinosaur adventure stamp"></canvas><div><strong id="rewardTitle"></strong><span id="rewardDetail"></span></div></div><div id="winProgress" class="win-progress"></div><p id="winBridge" class="parent-tip"></p><button id="nextButton" class="primary">Next adventure <span>→</span></button><button id="winHome" class="text-button">All done for now</button></section>
+  <section id="pausePanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden><div class="panel-flower">☀</div><span class="eyebrow">TAKE YOUR TIME</span><h2 id="pauseTitle">A little pause</h2><p>The garden will wait for you.</p><button id="resumeButton" class="primary">Keep playing <span>▶</span></button><button id="pauseSettings" class="secondary">Grown-up settings</button><button id="endButton" class="text-button">All done for now</button></section>
+  <section id="settingsPanel" class="panel settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden><span class="eyebrow">FOR GROWN-UPS</span><h2 id="settingsTitle">Make it her pace</h2><label class="setting-row"><span><strong>Play style</strong><small>Gentle keeps successful hits after a miss.</small></span><select id="modeSelect"><option value="gentle">Gentle</option><option value="classic">Classic</option></select></label><label class="setting-row"><span><strong>Turning speed</strong><small>Slow gives more time to find a gap.</small></span><select id="speedSelect"><option value="0.72">Slow</option><option value="1">Easy</option><option value="1.45">Lively</option></select></label><label class="setting-row"><span><strong>Sound effects</strong><small>Soft pops, plucks, and celebrations.</small></span><input type="checkbox" id="soundToggle" checked></label><label class="setting-row"><span><strong>Reduced motion</strong><small>Less bounce and fewer particles.</small></span><input type="checkbox" id="motionToggle"></label><p class="parent-tip">Read the short lines together. Narration files can be added later. Saying a word is always optional.</p><button id="settingsDone" class="primary">Ready to play</button><button id="resetButton" class="text-button small">Reset garden progress</button><div id="resetConfirm" hidden><p>This clears all completed adventures and stories on this browser.</p><button id="resetYes" class="secondary">Clear progress</button><button id="resetNo" class="text-button">Keep it</button></div></section>
+  <section id="shelfPanel" class="panel shelf-panel" role="dialog" aria-modal="true" aria-labelledby="shelfTitle" hidden><span class="eyebrow">STORIES WE MADE TOGETHER</span><h2 id="shelfTitle">Our little library</h2><div id="bookGrid" class="book-grid"></div><p class="parent-tip">Finish the six adventures in a world to open its storybook.</p><button id="shelfClose" class="primary">Back to the garden</button></section>
+  <section id="storyPanel" class="panel story-panel" role="dialog" aria-modal="true" aria-labelledby="storyTitle" hidden><div class="story-heading"><span class="eyebrow" id="storyChapter"></span><button id="storyClose" class="round-button" aria-label="Close story">×</button></div><h2 id="storyTitle"></h2><canvas id="storyArt" width="960" height="340" aria-label="A dinosaur picture story"></canvas><p id="storyLine" class="story-line"></p><div class="story-footer"><button id="storyPrevious" class="round-button" aria-label="Previous page">←</button><span id="storyPageLabel"></span><button id="storyNext" class="primary">Next page <span>→</span></button></div></section>
+  <section id="goodbyePanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="goodbyeTitle" hidden><div class="panel-flower">❧</div><span class="eyebrow">YOU HELPED THE GARDEN GROW</span><h2 id="goodbyeTitle">Bye, little explorer!</h2><p>Your adventures are saved.<br>Let’s find a real story to share.</p><button id="goodbyeHome" class="primary">Back to the garden</button></section>
+  <section id="rewardPanel" class="panel reward-panel" role="dialog" aria-modal="true" aria-labelledby="rewardShelfTitle" hidden><span class="eyebrow">PICTURES OF OUR ADVENTURES</span><h2 id="rewardShelfTitle">Our dinosaur stamps</h2><p id="rewardShelfCount"></p><div id="stampGrid" class="stamp-grid"></div><button id="rewardClose" class="primary">Back to the garden</button></section>
+  <div id="saveNotice" class="notice" hidden>Progress cannot be saved in this browser session.</div>
+</main>
+<script src="content.js"></script><script src="core.js"></script><script src="sound.js"></script><script src="celebration.js"></script><script src="audio-map.js"></script><script src="game.js"></script>
+</body>
+</html>

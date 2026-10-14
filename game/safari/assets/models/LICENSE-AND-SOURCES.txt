@@ -1,0 +1,35 @@
+DINOSAUR MODEL CREDITS AND LICENSE
+Downloaded 2026-10-08
+
+Creator: Gobkit
+Pack: Gobkit Free Dinosaur Pack - Rigged & Animated Low-Poly Dinos
+License: CC0 1.0 Universal (public domain dedication).
+Use, modify, and redistribute for any purpose; attribution is not required.
+License text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+Official pack: https://gobkit.itch.io/gobkit-free-dinosaur-pack
+Official asset and license manifest: https://gobkit.com/api/free
+
+Included models:
+Trex.glb (154680 bytes)
+Source: https://gobkit.com/freebies/dino/Trex.glb
+SHA-256: 11b9b92de1c9ef808896ed6bc8035b80473a8b7f925347a65021f09179af5e54
+
+Triceratops.glb (164660 bytes)
+Source: https://gobkit.com/freebies/dino/Triceratops.glb
+SHA-256: 12f6a2572d870d846ff8b32f18f7f0e5819f2c8773f1b0562c590dc808c5c409
+
+Ankylosaurus.glb (159460 bytes)
+Source: https://gobkit.com/freebies/dino/Ankylosaurus.glb
+SHA-256: 059594fe1de5de85994f26eae880609d6f09dcebe6da167a27d0424b8c14e8d5
+
+The original files are retained unchanged. model-data.js contains base64 copies
+for offline file:// loading; no external server or network is required.
+Only the idle and walk animations are used in this child-friendly game.
+Attack and death animations supplied in the originals are not played.
+
+Species context: all three lived in the Late Cretaceous.
+Tyrannosaurus rex ate meat; Triceratops and Ankylosaurus ate plants.
+Sources:
+https://www.nhm.ac.uk/discover/dino-directory/tyrannosaurus.html
+https://www.nhm.ac.uk/discover/dino-directory/triceratops.html
+https://www.nhm.ac.uk/discover/dino-directory/Ankylosaurus.html
