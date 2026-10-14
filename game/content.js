@@ -117,7 +117,7 @@
       id: position + 1, chapter: chapter, index: index,
       title: row[0], word: row[1], phrase: row[2], goal: row[3], bridge: row[4],
       hitsRequired: chapter === 0 ? 10 : 12,
-      speed: Number((speeds[chapter] + index * 0.016).toFixed(3)),
+      speed: Number(((speeds[chapter] + index * 0.016) * (chapters[chapter].target === 'egg' ? 1.15 : 1)).toFixed(3)),
       blocked: blockers[chapter].map(function (segment) {
         return { angle: Number((segment.angle + index * 0.11).toFixed(3)), width: segment.width };
       }),

@@ -101,3 +101,8 @@
 .phone-layout .story-footer .primary{min-height:96px;min-width:290px;font-size:29px;padding:16px 26px;border-radius:21px}
 .phone-layout .story-footer>span{font-size:23px;letter-spacing:1px}
 .phone-layout .notice{font-size:19px;max-width:560px;padding:10px;bottom:8px;right:10px}
+/* Block pinch/double-tap gestures while retaining single-finger panel scrolling. */
+html,body{touch-action:pan-y}
+#world,#launchButton{touch-action:none}
+.android-app #game{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.android-app .panel{touch-action:pan-y}

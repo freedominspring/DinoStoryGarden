@@ -6,6 +6,7 @@ Generated with the built-in image generation tool for this game. The transparent
 - `assets/orbs.png`: three rotating targets, in one horizontal atlas.
 - `assets/garden.png`: the garden background.
 - `assets/trex-party.png`: three silly T. rex costumes, each with three dance poses, generated with the built-in image tool on October 8, 2026.
+- `assets/reward-dinosaurs.png`: Triceratops, Stegosaurus and Brontosaurus, with three dance poses each, generated using the built-in image tool on October 14, 2026. Exact provenance and prompt are in `assets/reward-dinosaurs.provenance.json`; measured crop rectangles in celebration.js preserve complete feet, plates, horns and tails.
 
 ## Exact generation prompts
 

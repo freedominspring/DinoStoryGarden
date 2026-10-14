@@ -1,5 +1,15 @@
 # Build verification
 
+## October 14, 2026 — toddler touch and release 1.1.0
+
+100 browser checks passed: 24 baseline, 18 excitement, 42 reward/36-win regressions and 16 toddler-input checks. Real multi-touch CDP sequences held the first finger down while later second/third contacts launched on the canvas and Tap button. Pinch gestures left viewport scale, client width and game bounds unchanged; releases did not produce duplicate launches. All four reward species appeared. Only egg stages gained 15% speed; 10/12-hit goals and Gentle defaults remain intact. No console or page errors. Core mechanics also passed all 16 checks.
+
+The new reward atlas and renderer passed 21 additional checks covering all species/poses, reduced motion, completion and varied selection. A seeded 1,200-choice run had no immediate species repeats.
+
+Android candidate verification passed 13 instrumented checks on Android 15, including real multiple pointer contacts, zoom fixed at 1x, double tap, pause/resume and preservation of the full earlier save/settings. Windows setup candidate verification passed 23 real-EXE lifecycle checks for upgrade, independent copies, source enabled/disabled, source-tree/save/unrelated-file retention and rejection of tampered ownership records. Visible inspection confirmed options, checkbox and refusal to proceed without a choice; full UI selection automation was stopped via Escape and was not resumed.
+
+Release artifacts are rebuilt from the final source commit; their final verification is recorded with the release. No physical phone or toddler playtesting was performed.
+
 ## October 11, 2026 — excitement and phone controls
 
 **18 new browser checks passed**, with no browser errors. Real mouse/touch actions verified immediate pointer-press launching without a release duplicate, three-hit streak rewards, streak reset with retained Gentle-mode hits, final-two/one-leaf cues, the final-hit T. rex party, native background pause and supervised resume, persistent stamps, the 36-slot scrapbook, replay without duplicate stamps, Android Back behavior, and muting every new sound cue. A targeted resume regression injected an older queued animation-frame timestamp and delayed native wake; the game kept animating without a negative-time exception.

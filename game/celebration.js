@@ -1,6 +1,7 @@
 /* A short sprite celebration. Logical canvas coordinates are 1280 by 720.
  * The parent owns the canvas DPR transform, pause state, and sound.
- * Atlas: three costume columns and upright / left kick / right kick rows.
+ * T. rex atlas: three costume columns and three dance poses.
+ * Reward atlas: three species columns and three poses, with measured crop bounds.
  */
 (function (root, factory) {
   'use strict';
@@ -14,6 +15,20 @@
   const CENTER_X = 640, CENTER_Y = 367, SPRITE_SIZE = 440;
   const BEAT = 0.28, DANCE_DELAY = 0.4;
   const COLORS = ['#efb957', '#8dbb82', '#df947e', '#faf0ba', '#8bbdc1'];
+  const SPECIES = Object.freeze([
+    Object.freeze({ id: 'trex', label: 'T. rex', cue: 'It’s a T. rex!', audioId: 'reward.species.trex' }),
+    Object.freeze({ id: 'triceratops', label: 'Triceratops', cue: 'It’s a triceratops!', audioId: 'reward.species.triceratops' }),
+    Object.freeze({ id: 'stegosaurus', label: 'Stegosaurus', cue: 'It’s a stegosaurus!', audioId: 'reward.species.stegosaurus' }),
+    Object.freeze({ id: 'brontosaurus', label: 'Brontosaurus', cue: 'It’s a brontosaurus!', audioId: 'reward.species.brontosaurus' })
+  ]);
+  // Source rectangles measured against the canonical 1254 x 1254 PNG. The
+  // generated rows are not perfectly equidistant, so blind thirds clip feet.
+  // Ten transparent pixels around each silhouette retain soft antialiased edges.
+  const REWARD_FRAMES = Object.freeze({
+    triceratops: [[76, 53, 297, 381], [80, 453, 323, 386], [87, 849, 302, 379]],
+    stegosaurus: [[432, 80, 360, 353], [441, 472, 374, 363], [439, 876, 359, 349]],
+    brontosaurus: [[856, 17, 341, 414], [863, 431, 326, 402], [861, 833, 327, 395]]
+  });
   const POSES = [
     [0, 1, 0, 2], // Stomp.
     [1, 0, 2, 0], // Wiggle.
@@ -69,6 +84,7 @@
       this.ctx = canvas.getContext('2d');
       if (!this.ctx) throw new Error('A 2D canvas context is required.');
       this.getImage = typeof options.getImage === 'function' ? options.getImage : () => null;
+      this.getRewardImage = typeof options.getRewardImage === 'function' ? options.getRewardImage : () => null;
       this.getReducedMotion = typeof options.getReducedMotion === 'function' ? options.getReducedMotion : () => false;
       this.duration = options.duration === undefined ? 3.05 : options.duration;
       this.active = false;
@@ -76,6 +92,8 @@
       this.variant = 0;
       this.dance = 0;
       this.frame = 0;
+      this.species = 'trex';
+      this._lastSpecies = -1;
       this._lastChoice = -1;
       this._confetti = [];
       this.canvas.hidden = true;
@@ -91,7 +109,17 @@
     }
 
     start() {
+      // Four equally likely species; thereafter choose uniformly among the
+      // other three. Legacy callers without the new atlas still get T. rex.
+      const rewardImage = this.getRewardImage();
+      const hasRewards = rewardImage && (rewardImage.naturalWidth || rewardImage.width) > 0
+        && (rewardImage.naturalHeight || rewardImage.height) > 0 && rewardImage.complete !== false;
+      const choices = hasRewards ? SPECIES.map((_, index) => index).filter(index => index !== this._lastSpecies) : [0];
+      const speciesIndex = choices[Math.floor(Math.random() * choices.length)];
+      this._lastSpecies = speciesIndex;
+      this.species = SPECIES[speciesIndex].id;
       // Select among all 15 pairs, excluding the preceding pair after the first.
+      // On the new species, variant varies the party palette, not their anatomy.
       let choice = Math.floor(Math.random() * (this._lastChoice < 0 ? 15 : 14));
       if (this._lastChoice >= 0 && choice >= this._lastChoice) choice += 1;
       this._lastChoice = choice;
@@ -113,6 +141,9 @@
         shape: index % 3
       }));
       this.canvas.hidden = false;
+      if (typeof this.canvas.setAttribute === 'function') {
+        this.canvas.setAttribute('aria-label', SPECIES[speciesIndex].label + ' dances to celebrate your win');
+      }
       return this.getState();
     }
 
@@ -133,9 +164,11 @@
     }
 
     getState() {
+      const species = SPECIES.find(item => item.id === this.species) || SPECIES[0];
       return {
         active: this.active, elapsed: this.elapsed, duration: this.duration,
-        variant: this.variant, dance: this.dance, frame: this.frame
+        variant: this.variant, dance: this.dance, frame: this.frame,
+        species: species.id, speciesLabel: species.label, speciesCue: species.cue, audioId: species.audioId
       };
     }
 
@@ -249,6 +282,23 @@
       ctx.beginPath(); ctx.arc(92, -70, 18, 0.25, 2.2); ctx.stroke();
     }
 
+    _drawSpeciesLabel(alpha) {
+      const ctx = this.ctx;
+      const species = SPECIES.find(item => item.id === this.species) || SPECIES[0];
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      roundedRect(ctx, 445, 610, 390, 77, 20, '#fff9e9f2');
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#275f4b';
+      ctx.font = 'bold 28px Trebuchet MS, sans-serif';
+      ctx.fillText(species.label, CENTER_X, 635);
+      ctx.fillStyle = '#557661';
+      ctx.font = '18px Trebuchet MS, sans-serif';
+      ctx.fillText(species.cue, CENTER_X, 665);
+      ctx.restore();
+    }
+
     draw() {
       const ctx = this.ctx;
       ctx.clearRect(0, 0, WIDTH, HEIGHT);
@@ -268,19 +318,30 @@
       ctx.translate(CENTER_X + motion.x, CENTER_Y + motion.y);
       ctx.rotate(motion.angle);
       ctx.scale(pop * motion.sx, pop * motion.sy);
-      const image = this.getImage();
+      const image = this.species === 'trex' ? this.getImage() : this.getRewardImage();
       const width = image && (image.naturalWidth || image.width);
       const height = image && (image.naturalHeight || image.height);
       if (image && width > 0 && height > 0 && image.complete !== false) {
-        const cellWidth = width / 3, cellHeight = height / 3;
-        ctx.drawImage(image, this.variant * cellWidth, this.frame * cellHeight,
-          cellWidth, cellHeight, -SPRITE_SIZE / 2, -SPRITE_SIZE / 2, SPRITE_SIZE, SPRITE_SIZE);
+        if (this.species === 'trex') {
+          const cellWidth = width / 3, cellHeight = height / 3;
+          ctx.drawImage(image, this.variant * cellWidth, this.frame * cellHeight,
+            cellWidth, cellHeight, -SPRITE_SIZE / 2, -SPRITE_SIZE / 2, SPRITE_SIZE, SPRITE_SIZE);
+        } else {
+          const frames = REWARD_FRAMES[this.species], frame = frames[this.frame];
+          const scale = 420 / Math.max(...frames.map(rect => rect[3]));
+          const drawWidth = frame[2] * scale, drawHeight = frame[3] * scale;
+          ctx.drawImage(image, frame[0] * width / 1254, frame[1] * height / 1254,
+            frame[2] * width / 1254, frame[3] * height / 1254,
+            -drawWidth / 2, SPRITE_SIZE / 2 - drawHeight, drawWidth, drawHeight);
+        }
       } else {
         this._drawFallback();
       }
       ctx.restore();
+      this._drawSpeciesLabel(alpha);
     }
   }
 
+  Object.defineProperty(DinoParty, 'species', { value: SPECIES, enumerable: true });
   return DinoParty;
 });

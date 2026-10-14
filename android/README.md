@@ -1,6 +1,6 @@
 # Dino Story Garden — Android source
 
-A small native Java shell for the offline dinosaur tapping game. The bundled web game is in `app/src/main/assets/game/`. Safari mode is excluded. Package ID: `com.dinostorygarden.tapping`. Minimum Android version: Android 8.0 (API 26). Compile/target API: 35. App version: 1.0.0 / version code 1.
+A small native Java shell for the offline dinosaur tapping game. Canonical game code and media live once in `../game/`; Gradle stages the tapping files under `../work/android-build/generated-assets/`. Safari mode is excluded. Package ID: `com.dinostorygarden.tapping`. Minimum Android version: Android 8.0 (API 26). Compile/target API: 35. App version: 1.1.0 / version code 2.
 
 ## Build
 
@@ -28,16 +28,19 @@ keyPassword=YOUR_PRIVATE_KEY_PASSWORD
 Then run:
 
 ```powershell
-.\build-release.ps1 -AndroidSdk 'C:\Android\Sdk' -Jdk 'C:\Java\jdk-21' -SigningProperties 'C:\private-keys\signing.properties'
+.\build-release.ps1 -AndroidSdk 'C:\Android\Sdk' -Jdk 'C:\Java\jdk-21' -SigningProperties 'C:\private-keys\signing.properties' -SkipPublish
 ```
 
-The signed result is `app/build/outputs/apk/release/app-release.apk`. On other platforms, set `ANDROID_HOME`, `JAVA_HOME`, and `DINO_SIGNING_PROPERTIES`, then run `./gradlew assembleRelease lintRelease`.
+The script finds the existing portable tools and private signing properties under `../work/`. Use `./build-release.ps1 -SkipPublish -BuildTests` for a candidate plus its separate test APK. Publishing requires `-GameDir` pointing to the committed release stage and `-SourceCommit` matching that stage's `release-info.json.sourceCommit`; the root release script supplies them. A release build runs lint, verifies signature/alignment, and refreshes the stable deliverable `../outputs/DinoStoryGarden-Android.apk`, using the filename in `release-version.json`. All generated assets, project caches and Gradle build outputs stay under `../work/`.
 
-The private key used for the delivered APK is retained in the original build workspace under `work/android-signing/`; it is deliberately excluded from this source archive. Use that same key and increase `versionCode` to install an update over the delivered app. A newly generated key produces a separate signing identity and cannot update the existing installation.
+On other platforms, set `ANDROID_HOME`, `JAVA_HOME`, and `DINO_SIGNING_PROPERTIES`, then run `./gradlew assembleRelease lintRelease`. The internal APK is `../work/android-build/project/app/outputs/apk/release/app-release.apk`.
+
+The private key used for the delivered APK is retained in the original build workspace under `work/android-signing/` and excluded from Git and packages. Use that same key and increase `versionCode` to install an update over the delivered app. A newly generated key produces a separate signing identity and cannot update the existing installation.
 
 ## Native behavior
 
 - Full-screen landscape WebView with touch and local storage.
+- Native zoom support is disabled without intercepting touch events, so each new finger can reach the game while other fingers rest on the screen. Game CSS and viewport settings also prevent page zoom and scrolling.
 - Camera-cutout safe margins resize the actual WebView, including Android 15 edge-to-edge behavior.
 - All HTML, sprites, JavaScript, styles, and sound assets are packaged in the APK.
 - Local files are served through `https://appassets.androidplatform.net/assets/game/` inside WebView. No server is running.
@@ -51,7 +54,13 @@ The compiled APK requests no permissions. There are no ads, analytics, account s
 
 ## Updating game assets
 
-Replace the files under `app/src/main/assets/game/` with the tapping game's current files. Keep `index.html` at that directory root and preserve its relative asset paths. Do not include the separate Safari directory. The entry URL includes `?android=1` to enable the game's Android layout. Native integration uses `window.DINO_ANDROID.pause()`, `wake()`, and `back()`.
+Edit the canonical files in `../game/`. The `stageGameAssets` Gradle task automatically refreshes generated assets and excludes Safari. Do not copy game PNGs into this source tree. The entry URL includes `?android=1` to enable the game's Android layout. Native integration uses `window.DINO_ANDROID.pause()`, `wake()`, and `back()`.
+
+Source history and asset hashes are kept in Git/release records. Generated APKs, caches, signing keys and exported packages are excluded. The release workflow refreshes only the latest APK and verifies any backup by SHA-256.
+
+## Native gesture test
+
+`app/src/androidTest/.../TouchInstrumentation.java` compiles into a separate test APK, never the shipped app. It injects genuine multi-pointer Android events, checks pinch/double-tap viewport scale, resting fingers, secondary-finger launches, Back/Home resume, and saved progress during an upgrade. See TESTING.md for results and commands. The shipped WebView keeps debugging disabled.
 
 ## Official references
 

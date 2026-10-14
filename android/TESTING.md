@@ -1,25 +1,28 @@
-# Android validation — 11 October 2026
+# Android validation — version 1.1.0 / code 2
 
-The final signed APK was installed and exercised on a headless Android 15 / API 35 x86_64 emulator, 1600 × 720 landscape, Android System WebView 124.0.6367.219. Airplane mode was enabled and Wi-Fi disabled during game testing.
+Tested on 14 October 2026 with a headless Android 15 / API 35 x86_64 emulator, 1600 × 720 landscape, WebView 124.0.6367.219. Airplane mode was enabled and Wi-Fi disabled. The real v1.0.0/code1 app and its saved four-hit round were retained before the upgrade.
 
-Verified:
+Thirteen native checks passed using a separately signed instrumentation APK against the non-debuggable release:
 
-- Release build and Android lint succeed: 0 errors. Nine advisory lint warnings concern pinned dependency/SDK versions, compatibility attributes, orientation and launcher-icon resources.
-- `apksigner verify --verbose --print-certs` verifies the RSA 3072-bit release signature using APK Signature Scheme v2. `zipalign -c` passes.
-- The compiled manifest requests no permissions, including no Internet, microphone or storage permission. The package is `com.dinostorygarden.tapping`, version 1.0.0 (1), minimum API 26, target API 35.
-- All 14 executable/art/narration game files match the tested tapping source byte for byte. The APK contains compiled DEX/resources, four sprite PNGs, and dependency license files. Safari assets are absent.
-- Offline launch displays the complete home screen and landscape game. Real Android input taps launch leaves and advance the score from 1/10 to 4/10 with a three-hit streak.
-- Android Back pauses the game. Two paused screenshots have zero changed pixels in the orb region. Back resumes animation; the same region changes by 56,911 pixels across successive screenshots.
-- Android Home followed by returning opens the game's pause panel. Continue resumes animation; successive orb captures change by 56,907 pixels.
-- The 4/10 partial score survives force-stop and relaunch. A prior partial score also survived installing an updated APK with the same signing identity.
-- The tall display-cutout overlay reports an 84-pixel left safe inset. UIAutomator confirms the actual WebView begins at x=84; the HTML canvas and controls stay inside that viewport.
-- The final native regression log has no uncaught JavaScript exceptions or application crashes.
-- The source archive passes ZIP integrity checks and excludes generated builds/caches, machine-specific SDK paths, signing passwords and private keys. It includes the Gradle wrapper and complete packaged tapping source.
+- Native WebView zoom support and built-in zoom controls are both disabled.
+- Updating code1 to code2 preserves the complete saved round, current level, completed levels and settings exactly.
+- A resting finger does not repeat launches. A second finger launches while the first rests, and a third finger launches while the other two rest.
+- Real multi-pointer pinch movement leaves visualViewport.scale at 1, viewport width at 867 CSS pixels, and scroll offsets at zero. Moving held fingers does not create additional shots.
+- Double tapping does not zoom.
+- Back freezes rotation and resumes it correctly. Android Home followed by Continue also resumes rotation.
+- No uncaught JavaScript exceptions occur during these sequences.
 
-The native test found and fixed a queued animation-timestamp edge case: a resume timestamp could exceed the next frame timestamp, causing a negative time step. The game now clamps frame time at zero and explicitly clears its lifecycle pause when the player continues. Real Back and Home/resume sequences were rerun after the correction.
+The native test also observed all five sprite PNGs loaded and level 1 speed 1.035. The candidate build passes lint with zero errors and nine advisory warnings. The release signature uses the retained RSA 3072-bit identity, allowing installation over v1.0.0.
 
-During this update, the web game passed 24 baseline game checks, 16 core checks, 42 party/celebration checks, and phone layout checks across all 36 levels. After the final timing correction, all 18 Android/gameplay checks were rerun successfully, followed by the native checks above. See the original web game's TESTING.md for scripts and scope.
+Reproduction from the repository root:
 
-Limits: no physical phone or its speakers were tested; the emulator audio device was intentionally disabled. ElevenLabs narration has not been generated. The emulator's first boot produced a Pixel Launcher ANR unrelated to this app; resetting that test launcher cleared it. WebView emitted seed/cache initialization diagnostics, but the final game regression had no uncaught exceptions. This does not establish performance on every Android model or WebView version.
+```powershell
+./android/build-release.ps1 -SkipPublish -BuildTests
+./android/test-native.ps1 -Serial emulator-5556 -ResultsDirectory work/android-build/native-results
+```
 
-Evidence in the original workspace: `work/android-build/final-build.log`, `final-lint.txt`, `signature-verification.txt`, `apk-permissions.txt`, `window-dump.txt`, and `native-final/results.json`, screenshots and runtime log. Clean device screenshots are delivered beside the APK.
+Use the actual serial reported by adb. The target emulator must already have a previous app installation so the test can capture and compare its save. The test helper is never included in the delivered game. It injects Android MotionEvents rather than dispatching synthetic browser PointerEvents, and it checks viewport metrics through the running WebView. The script fails on test failures, changed saves, version mismatches or uncaught runtime exceptions.
+
+The publication build is made from the committed release stage via -GameDir/-SourceCommit; its sourceCommit must match game/release-info.json. Evidence is retained under work/android-release-1.1.0, including native-candidate/results.json and the final staged-build/native result when produced. Release records contain the source commit and artifact/asset hashes. Earlier validation is preserved by Git, including source-v1.0.0.
+
+Limits: a physical phone and speakers were not tested; emulator audio output was disabled. VoiceStudio reward narration remains a later addition. WebView may emit seed/cache initialization diagnostics, separate from game JavaScript errors. Performance on every device or WebView version is not established.

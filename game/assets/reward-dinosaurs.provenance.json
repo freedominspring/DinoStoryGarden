@@ -1,0 +1,15 @@
+{
+  "mode": "Built-in image_gen tool",
+  "asset": "game/assets/reward-dinosaurs.png",
+  "sha256": "6cfd3b25ae0e71ffaa1dc473d23d13eb46f2fed6f0b99611726373a635caddbc",
+  "dimensions": [
+    1254,
+    1254
+  ],
+  "format": "PNG RGBA with transparent background",
+  "styleReference": "game/assets/trex-party.png",
+  "initialGeneration": "One transparent 3-column, 3-row sprite atlas matching the existing cuddly T. rex art. Species columns: blue Triceratops with three facial horns, coral-orange Stegosaurus with green back plates, lavender Brontosaurus with long neck. Rows: ready stance, left kick, right kick. Full bodies, consistent designs, no labels, environment, shadows or decorations.",
+  "finalPrompt": "Use case: precise-object-edit. Edit target: the supplied 3-by-3 dinosaur sprite atlas. Change ONLY layout and padding; preserve all nine character designs, species, colors, happy expressions, three dance poses, polished soft 3D toy style, and real transparent alpha background. Make an EXACT uniform 3-column x 3-row square grid: tile edges are precisely 0%, 33.333%, 66.667%, 100% in both axes. In EACH tile, shrink the existing full-body dinosaur to fit within the central 80% of that tile, with at least 10% transparent padding on EVERY side. Center each complete dinosaur inside its own tile. The top-row feet must stay ABOVE y=30% of the whole canvas, the second-row feet ABOVE y=63.333%, and bottom-row feet ABOVE y=96.667%. Similarly, no horns, plates, tails, feet, or long necks may touch or cross any tile boundary. Keep each species a consistent scale between its three rows. Preserve exact species-column arrangement: left blue Triceratops; middle coral-orange Stegosaurus with green plates; right lavender Brontosaurus with a long neck. Preserve pose row arrangement: ready stance; left kick; right kick. NO visible grid lines, no labels, no text, no backdrop, no floor, no shadows, no confetti or marks. This is a production game atlas that will be cut into nine EXACTLY equal rectangles, so precise equal cell boundaries and padding are essential.",
+  "layoutNote": "Generation retained slightly uneven row baselines. celebration.js uses measured per-pose source rectangles, preserving complete silhouettes and consistent species scale instead of cutting blindly at thirds.",
+  "generatedOn": "2026-10-14"
+}

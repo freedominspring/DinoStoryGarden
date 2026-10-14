@@ -2,37 +2,38 @@
   "schema_version": 1,
   "title": "Dino Story Garden future narration inventory",
   "locale": "en-US",
-  "generated_on": "2026-10-11",
-  "status": "No audio generated or included",
+  "generated_on": "2026-10-14",
+  "status": "No narration recordings generated or included; synthesized sound effects are present",
   "scope": "Actual implemented runtime strings, all visible literal HTML text fragments, accessibility labels, canvas words, counters, and decorative text glyphs. Unused content.strings proposals are not imported.",
   "text_policy": "Runtime strings preserve exact text, punctuation, case, and spaces. Literal HTML text-node whitespace is collapsed as in browser layout. Decorative glyphs are inventoried for completeness; production should choose their spoken meaning or use the associated control label.",
   "current_hooks": {
     "level_phrases": "level.<1..36>.phrase on level entry, completion, and Again",
     "story_pages": "chapter.<chapter-id>.story.page.<0..2> on page entry, including previous/next navigation",
+    "reward_species": "reward.species.<trex|triceratops|stegosaurus|brontosaurus> when the dancing reward appears; VoiceStudio recordings deferred",
     "other_entries": "Inventory only. Recording these does not wire playback into the current game. Add deliberate on-demand or state-entry playback later.",
     "map": "audio-map.js: window.DINO_AUDIO_MAP[id] = local relative file path",
     "current_sound_behavior": "Narration hooks obey the existing sound toggle and replace any currently playing voice clip."
   },
   "counts": {
-    "entries": 605,
+    "entries": 613,
     "chapters": 6,
     "levels": 36,
     "story_pages": 18,
-    "existing_narration_hooks": 54,
+    "existing_narration_hooks": 58,
     "html_fragments_or_attributes": 102
   },
   "sources": [
     {
       "file": "content.js",
-      "sha256": "216c1d7852d66712d7ee7ddf20c856c75136314dbebfdfd37074e7b9ce0f0eb6"
+      "sha256": "7b0f781c14e6c0b8b22d513122b6794b1af56d1582d6ba7daefca1f3114d8c52"
     },
     {
       "file": "game.js",
-      "sha256": "e0742c5f7bcc7d23366b218ed63784de1f087b4f0ce5c9a20bb40d9402efa65e"
+      "sha256": "c9a2d75f6feefebf17d7f706683ef51488fa0bf6e038fd46eb91f28798988c3d"
     },
     {
       "file": "index.html",
-      "sha256": "2b2f04b4ebbc7b775d929d5b8a93133892f290bcb657c4308a221a9da767024b"
+      "sha256": "9f644a57f3ba0333dec8dca201ea4fd16248fef48ce81ef553e6451b5b7435e5"
     }
   ],
   "entries": [
@@ -3361,6 +3362,94 @@
       "aliases": []
     },
     {
+      "id": "reward.species.trex",
+      "text": "It’s a T. rex!",
+      "type": "reward_species",
+      "context": "Reward dinosaur appears; future VoiceStudio local recording",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "existing_narration_hook",
+      "runtime_id": true,
+      "aliases": []
+    },
+    {
+      "id": "reward.label.trex",
+      "text": "T. rex",
+      "type": "reward_species_label",
+      "context": "Dancing dinosaur name on screen",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": true,
+      "aliases": []
+    },
+    {
+      "id": "reward.species.triceratops",
+      "text": "It’s a triceratops!",
+      "type": "reward_species",
+      "context": "Reward dinosaur appears; future VoiceStudio local recording",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "existing_narration_hook",
+      "runtime_id": true,
+      "aliases": []
+    },
+    {
+      "id": "reward.label.triceratops",
+      "text": "Triceratops",
+      "type": "reward_species_label",
+      "context": "Dancing dinosaur name on screen",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": true,
+      "aliases": []
+    },
+    {
+      "id": "reward.species.stegosaurus",
+      "text": "It’s a stegosaurus!",
+      "type": "reward_species",
+      "context": "Reward dinosaur appears; future VoiceStudio local recording",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "existing_narration_hook",
+      "runtime_id": true,
+      "aliases": []
+    },
+    {
+      "id": "reward.label.stegosaurus",
+      "text": "Stegosaurus",
+      "type": "reward_species_label",
+      "context": "Dancing dinosaur name on screen",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": true,
+      "aliases": []
+    },
+    {
+      "id": "reward.species.brontosaurus",
+      "text": "It’s a brontosaurus!",
+      "type": "reward_species",
+      "context": "Reward dinosaur appears; future VoiceStudio local recording",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "existing_narration_hook",
+      "runtime_id": true,
+      "aliases": []
+    },
+    {
+      "id": "reward.label.brontosaurus",
+      "text": "Brontosaurus",
+      "type": "reward_species_label",
+      "context": "Dancing dinosaur name on screen",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": true,
+      "aliases": []
+    },
+    {
       "id": "UI.continue.0",
       "text": "Tap, click, or press Space",
       "type": "counter",
@@ -6178,7 +6267,7 @@
     },
     {
       "id": "UI.static.partyCanvas.aria-label",
-      "text": "A silly T. rex dances to celebrate your win",
+      "text": "A cute dinosaur dances to celebrate your win",
       "type": "accessibility",
       "context": "index.html partyCanvas aria-label",
       "status": "pending",
@@ -6952,7 +7041,7 @@
     {
       "source": "index.html partyCanvas aria-label",
       "id": "UI.static.partyCanvas.aria-label",
-      "text": "A silly T. rex dances to celebrate your win"
+      "text": "A cute dinosaur dances to celebrate your win"
     },
     {
       "source": "index.html winPanel.div1 text 1",

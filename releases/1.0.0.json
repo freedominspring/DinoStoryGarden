@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "game": "Dino Story Garden",
+  "version": "1.0.0",
+  "androidVersionCode": 1,
+  "sourceCommit": "c3d5d5aee28a1ca046648b0c430d66434eaf67ae",
+  "sourceTag": "source-v1.0.0",
+  "releasedOn": "2026-10-11",
+  "importedOn": "2026-10-14",
+  "note": "Imported previously shipped portable Windows game and Android source; no Windows setup existed. No old package/media duplicate is retained in Git.",
+  "assets": [
+    {
+      "file": "game/assets/dinosaurs.png",
+      "sha256": "dcf2431c937df1ad8912d158016a4c8cc9737cb4afb89c5d461abd12ee4f968c"
+    },
+    {
+      "file": "game/assets/garden.png",
+      "sha256": "37ae9354aa3361a3d5ee28ca01f79b2d6d73b82f8db309320746c83b76d6d20b"
+    },
+    {
+      "file": "game/assets/orbs.png",
+      "sha256": "8e8c28d8c83a92cf9eb5d32e47e534120fe66a756d9d8cc3d109b1304919a8af"
+    },
+    {
+      "file": "game/assets/trex-party.png",
+      "sha256": "0585caf11aa8281b34f22629bd89cd220dd24273c9f527a17fa36c8611cb629e"
+    },
+    {
+      "file": "game/safari/assets/audio/celebration.ogg",
+      "sha256": "f534e1799770057f6f429e56c8b2e7f24ed27765adac58589b5e4a66458b7026"
+    },
+    {
+      "file": "game/safari/assets/audio/food-bloop.ogg",
+      "sha256": "be9d7a221db8e35d4e23b70a167d76d6a91206d42e620d7227809d6960f45524"
+    },
+    {
+      "file": "game/safari/assets/audio/food-land.ogg",
+      "sha256": "4c39dba62b123d365ce8515b2a7958b66819864640a2a115047228be7c086e02"
+    },
+    {
+      "file": "game/safari/assets/audio/food-launch.ogg",
+      "sha256": "a87ac856f6198796b5173162f090ab30fc5ed9c1e5c2570fabecce9c75b1a319"
+    },
+    {
+      "file": "game/safari/assets/audio/forest-birds.ogg",
+      "sha256": "779f5d5336de0d518274b68c40a2380837c51a7edf839e622c74e0f8247cbeaf"
+    },
+    {
+      "file": "game/safari/assets/audio/happy-chirp.ogg",
+      "sha256": "722fa0774bb8bd0b59fd0c2989756d19daa88fc629544b19c7e74f86e4006c44"
+    },
+    {
+      "file": "game/safari/assets/audio/safari-music.ogg",
+      "sha256": "4408c8679bf334a42cdb76d82b2ce8e5fea7efd79f7b9318b4324f24cf3d65db"
+    },
+    {
+      "file": "game/safari/assets/audio/vehicle-loop.ogg",
+      "sha256": "62c755e89270d527400215fa7d95b73e47437b4aa40846dfe7743cda0761cfa2"
+    },
+    {
+      "file": "game/safari/assets/models/Ankylosaurus.glb",
+      "sha256": "059594fe1de5de85994f26eae880609d6f09dcebe6da167a27d0424b8c14e8d5"
+    },
+    {
+      "file": "game/safari/assets/models/Trex.glb",
+      "sha256": "11b9b92de1c9ef808896ed6bc8035b80473a8b7f925347a65021f09179af5e54"
+    },
+    {
+      "file": "game/safari/assets/models/Triceratops.glb",
+      "sha256": "12f6a2572d870d846ff8b32f18f7f0e5819f2c8773f1b0562c590dc808c5c409"
+    }
+  ],
+  "artifacts": [
+    {
+      "filename": "DinoStoryGarden-Android.apk",
+      "sha256": "76b42f5e6e1be9fc3d1300850e2bfce6741fe622898c046a8d42acee80a8759e",
+      "bytes": 8268694
+    },
+    {
+      "filename": "DinoStoryGarden.zip",
+      "sha256": "c4f59fd0faa0928acf7cd3f637456c3229c4ca0843d0d5c22b131508bb8691ad",
+      "bytes": 9042277
+    }
+  ]
+}

@@ -2,6 +2,10 @@
 
 A local dinosaur tapping game for a child and a grown-up. Includes 36 levels across six story chapters, AI-generated dinosaur sprites, animated feedback, and original synthesized sound effects.
 
+**Version 1.1.0:** resting fingers no longer block new taps; Android pinch/double-tap zoom is disabled; egg stages spin 15% faster. Wins now rotate among T. rex, Triceratops, Stegosaurus and Brontosaurus, with a pictured species label and future VoiceStudio narration hook. The preceding species is never selected twice in a row.
+
+The latest Windows release is a setup EXE. If a registered copy is found, choose Upgrade, Install a second copy or Uninstall explicitly. The optional Source Code checkbox supplies editable source. Uninstall preserves the complete source folder and saved browser profiles. Release source, versions and asset hashes are recorded in Git; latest APK/setup backups go to OneDrive's writing/game folder.
+
 The October 11 version adds glowing leaf trails, bigger impact bounces, a musical streak reward every three consecutive successful taps, a last-three-leaves countdown, and a scrapbook of 36 illustrated dinosaur stamps. Winning an adventure collects its stamp; replaying it keeps the same stamp. Existing browser saves automatically show stamps for their completed adventures.
 
 An offline Android APK of this updated **tapping game** is provided separately. It uses landscape full screen, larger phone controls, on-press tapping, local saves, and pause/resume handling when the app goes into the background. The Android package includes the six story chapters and T. rex parties. The 3D safari remains in the Windows/browser package.
@@ -41,7 +45,7 @@ Spoken narration and ElevenLabs recordings are **not included yet**. Current aud
 
 **audio-manifest.json** inventories the implemented text: all 36 levels, six chapter names and book titles, 18 story pages, buttons, settings, messages, counters, accessibility labels, and canvas text. Each entry has a stable ID, exact text, context, pending status, and a null audio-file value. Decorative symbols are included for completeness; use a meaningful spoken control label when preparing their narration.
 
-The current automatic narration hooks cover **level phrases and story pages only**. A level phrase is requested on entry, completion, and the Again button. A story line is requested when its page opens. Other manifest entries are ready for recording, but need later playback wiring; generating their files alone does not make those controls speak.
+Automatic narration hooks cover **level phrases, story pages and reward species**. A level phrase is requested on entry, completion, and the Again button. A story line is requested when its page opens. When a dancing reward appears, the game requests `reward.species.trex`, `reward.species.triceratops`, `reward.species.stegosaurus` or `reward.species.brontosaurus`. Later reviewed VoiceStudio recordings can be mapped to these IDs in audio-map.js. Other manifest entries need later playback wiring. No recordings have been generated yet.
 
 When ElevenLabs production is approved, review the scripts, generate and listen to each recording, and store approved files in a local **audio/** folder. Then add mappings in **audio-map.js**, for example:
 
