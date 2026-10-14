@@ -164,4 +164,3 @@ const manifest={
 };
 fs.writeFileSync(path.join(base,'audio-manifest.json'),JSON.stringify(manifest,null,2)+'\n','utf8');
 console.log(JSON.stringify(manifest.counts));
-

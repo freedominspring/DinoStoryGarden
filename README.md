@@ -26,8 +26,8 @@ Use Node.js 20+, NSIS, Java 17/21 and the Android SDK tools documented in `andro
 1. Change canonical source and increment `release-version.json`'s version and Android version code.
 2. Run appropriate tests. `npm install --ignore-scripts` supplies pinned browser test tooling; use the installed Edge browser or supply its path through the test helper's environment setting.
 3. Refresh narration text inventory with `node scripts/build-audio-manifest.cjs`. Commit all release source, tests and installer code. Keep generated files out of the commit.
-4. Run `scripts/Build-Release.ps1`. It stages the recorded commit, generates the offline Safari model-data file, builds Windows setup and a signed APK, verifies the latest backup copies, and writes the release record.
-5. Test the delivered installers/Android upgrade paths. Commit `releases/<version>.json`, then create `source-v<version>` pointing to that record's **sourceCommit**, not the later metadata commit.
+4. Run `scripts/Build-Release.ps1 -AndroidSerial <running-emulator-or-test-device>`. It stages the recorded commit, generates offline Safari data, builds both artifacts, runs installer/native tests, verifies that results match artifact hashes, then makes the verified backup copies and release record. `-BuildOnly` allows separate final QA before publication using verify-release.cjs and record-release.cjs.
+5. Commit `releases/<version>.json`, then create `source-v<version>` pointing to that record's **sourceCommit**, not the later metadata commit. Release recording refuses mismatched, changed or untested artifacts.
 
 Do not publish an old APK alongside new Windows code. `-SkipAndroid` builds Windows only and deliberately skips automatic mixed-platform publication; use it only when the user has paused Android work, and record/verify the Windows-only release separately.
 

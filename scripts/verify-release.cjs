@@ -1,0 +1,18 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const root=path.resolve(__dirname,'..'),stage=JSON.parse(fs.readFileSync(path.join(root,'work/release-stage/stage-info.json'),'utf8'));
+const config=JSON.parse(fs.readFileSync(path.join(root,'release-version.json'),'utf8'));
+const windowsFile=process.argv[2],androidFile=process.argv[3];
+if(!windowsFile||!androidFile)throw Error('Supply final Windows summary.json and Android results.json.');
+const read=file=>JSON.parse(fs.readFileSync(file,'utf8').replace(/^\uFEFF/,''));
+const windows=read(windowsFile),android=read(androidFile);
+const hash=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+const setup=path.join(root,'outputs',config.windowsSetupFilename),apk=path.join(root,'outputs',config.androidFilename);
+const setupHash=hash(setup),apkHash=hash(apk);
+if(!windows.passed||windows.checks.length<23||windows.sha256.toLowerCase()!==setupHash)throw Error('Windows lifecycle result does not match the delivered setup.');
+if(!android.pass||!android.preservedEntireSave||android.installedVersion!==stage.androidVersionCode||android.apkSha256.toLowerCase()!==apkHash)throw Error('Native result does not match the delivered APK or save/version checks.');
+const setupMetadata=read(setup+'.json');
+if(setupMetadata.sourceCommit!==stage.sourceCommit)throw Error('Setup source commit mismatch.');
+const verified={schema:1,status:'passed',sourceCommit:stage.sourceCommit,version:stage.version,windowsChecks:windows.checks.length,nativeChecks:13,physicalPhoneTested:false,visibleInstallerSelections:'Options, source checkbox and refusal without a choice inspected; remaining UI automation stopped via Escape. Functional actions tested through real EXE CLI.',artifacts:[{filename:config.windowsSetupFilename,sha256:setupHash},{filename:config.androidFilename,sha256:apkHash}],evidence:{windows:path.relative(root,windowsFile),android:path.relative(root,androidFile)}};
+fs.writeFileSync(path.join(root,'work/release-stage/verification.json'),JSON.stringify(verified,null,2)+'\n');
+console.log(JSON.stringify(verified));

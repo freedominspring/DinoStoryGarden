@@ -7,10 +7,13 @@ const head=cp.execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}
 if(head!==stage.sourceCommit)throw Error('Source commit changed after staging; prepare and rebuild again.');
 if(cp.spawnSync('git',['diff','--quiet','HEAD','--'],{cwd:root}).status!==0)throw Error('Uncommitted tracked source changes.');
 const names=[config.windowsSetupFilename,config.androidFilename];
+const verification=JSON.parse(fs.readFileSync(path.join(root,'work/release-stage/verification.json'),'utf8'));
+if(verification.status!=='passed'||verification.sourceCommit!==stage.sourceCommit)throw Error('Final release verification is missing or stale.');
 if(!/^\d+\.\d+\.\d+$/.test(stage.version))throw Error('Invalid release version');
 const file=path.join(root,'releases',stage.version+'.json');
 if(fs.existsSync(file))throw Error('Version already released. Increment version/versionCode before a new release.');
 for(const name of names)if(!fs.existsSync(path.join(root,'outputs',name)))throw Error('Missing release: '+name);
+for(const name of names)if(!verification.artifacts.some(a=>a.filename===name&&a.sha256===hash(path.join(root,'outputs',name))))throw Error('Artifact changed after final QA: '+name);
 if(!process.env.DINO_BACKUP_DIR || !path.isAbsolute(process.env.DINO_BACKUP_DIR))throw Error('Set DINO_BACKUP_DIR to a dedicated absolute backup path.');
 const backup=path.resolve(process.env.DINO_BACKUP_DIR);
 fs.mkdirSync(backup,{recursive:true});
@@ -20,7 +23,7 @@ const artifacts=names.map(name=>{
  fs.copyFileSync(input,target);if(hash(target)!==sha256)throw Error('Backup SHA-256 mismatch: '+name);
  return {filename:name,bytes:fs.statSync(input).size,sha256,backupVerified:true};
 });
-const record={schema:1,game:stage.game,version:stage.version,androidVersionCode:stage.androidVersionCode,sourceCommit:stage.sourceCommit,sourceTag:stage.sourceTag,releasedOn:new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()),assets:stage.assets,artifacts};
+const record={schema:1,game:stage.game,version:stage.version,androidVersionCode:stage.androidVersionCode,sourceCommit:stage.sourceCommit,sourceTag:stage.sourceTag,releasedOn:new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()),assets:stage.assets,verification,artifacts};
 fs.mkdirSync(path.join(root,'releases'),{recursive:true});
 fs.writeFileSync(file,JSON.stringify(record,null,2)+'\n');
 fs.writeFileSync(path.join(root,'outputs','DinoStoryGarden-latest.json'),JSON.stringify(record,null,2)+'\n');
