@@ -61,7 +61,7 @@ function passed(name, details) { checks.push({ name, status:'pass', details }); 
     assert.equal(await page.locator('#partyCanvas').isVisible(),true,'Dance overlay is not visible during the celebration');
     assert(Number.isInteger(p.variant)&&p.variant>=0&&p.variant<=2,JSON.stringify(p));
     assert(Number.isInteger(p.dance)&&p.dance>=0&&p.dance<=4,JSON.stringify(p));
-    assert(['trex','triceratops','stegosaurus','brontosaurus'].includes(p.species),JSON.stringify(p));
+    assert(['trex','triceratops','stegosaurus','brontosaurus','parasaurolophus','ankylosaurus','spinosaurus','velociraptor'].includes(p.species),JSON.stringify(p));
     assert.equal(p.audioId,'reward.species.'+p.species);
     assert(p.speciesLabel && p.speciesCue);
     const previous=parties.at(-1);
@@ -90,6 +90,7 @@ function passed(name, details) { checks.push({ name, status:'pass', details }); 
     passed(`Level ${id} triggers a dinosaur dance then hides it for the normal win panel`,`${p.speciesLabel}, variant ${p.variant}, dance ${p.dance}`);
   }
   assert(new Set(parties.map(p=>p.variant+':'+p.dance)).size>=2);
+  assert.equal(new Set(parties.slice(0,8).map(p=>p.species)).size,8);
   passed('All 36 victories use valid random choices and avoid immediate species or pair repeats',[...new Set(parties.map(p=>p.species))].join(', '));
 
   await page.evaluate(() => __DINO_TEST.enterHome());

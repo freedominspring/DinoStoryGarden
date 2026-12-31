@@ -40,7 +40,8 @@ public final class TouchInstrumentation extends Instrumentation {
             if (web == null) throw new AssertionError("No game WebView");
             waitFor("window.DINO_ANDROID&&DINO_ANDROID.ready()", 30000);
             JSONObject saved = obj("({version:" + getTargetContext().getPackageManager().getPackageInfo(getTargetContext().getPackageName(),0).versionCode
-                    + ",save:JSON.parse(localStorage.getItem('dino-story-garden-v1')||'null')})");
+                    + ",save:JSON.parse(localStorage.getItem('dino-story-garden-v1')||'null')"
+                    + ",preferences:['dino-controller-v1','dino-bindings','dino-volume'].map(k=>localStorage.getItem(k))})");
             report.put("installedBeforeTest", saved);
             if ("capture".equals(options.getString("mode"))) {
                 report.put("pass", true);
@@ -52,8 +53,8 @@ public final class TouchInstrumentation extends Instrumentation {
             check("native zoom disabled", !zoom[0] && !zoom[1], "supportZoom="+zoom[0]+", builtIn="+zoom[1]);
             String expectedHits=options.getString("expectedHits");
             if (expectedHits != null) {
-                JSONObject save=saved.getJSONObject("save");
-                JSONObject round=save.optJSONObject("round");
+                JSONObject save=saved.optJSONObject("save");
+                JSONObject round=save==null ? null : save.optJSONObject("round");
                 int hits=round==null?0:round.optJSONArray("hits").length();
                 check("upgrade preserves partial score", hits==Integer.parseInt(expectedHits), "savedHits="+hits);
             }
@@ -61,6 +62,8 @@ public final class TouchInstrumentation extends Instrumentation {
             waitFor("window.__DINO_TEST&&DINO_ANDROID.ready()", 30000);
             eval("__DINO_TEST.startLevel(1);window.__nativeShots=0;window.__nativeErrors=[];window.addEventListener('error',e=>__nativeErrors.push(e.message));const r=__DINO_TEST.round(),f=r.fire.bind(r);r.fire=function(){const yes=f();if(yes)__nativeShots++;return yes};true");
             locate("launchButton");
+            check("six game sprite atlases decoded", state().getJSONArray("images").length() == 6,
+                    eval("__DINO_TEST.getState().images"));
             JSONObject before=metrics();
 
             gestureStart=SystemClock.uptimeMillis();
@@ -113,6 +116,7 @@ public final class TouchInstrumentation extends Instrumentation {
             locate("resumeButton");tap();
             waitFor("__DINO_TEST.getState().state==='play'",5000);
             moving("Home and Continue resume rotation");
+            checkControllerAndPicnic();
             check("no uncaught JavaScript exceptions",obj("({errors:__nativeErrors})").getJSONArray("errors").length()==0,eval("__nativeErrors"));
             report.put("viewportBefore",before);report.put("viewportAfter",after);report.put("finalState",state());
             report.put("checks",checks);report.put("pass",true);
@@ -124,6 +128,65 @@ public final class TouchInstrumentation extends Instrumentation {
             finish(Activity.RESULT_CANCELED,result);
         }
     }
+    // These synthetic snapshots exercise the same JS endpoint as InputManager.
+    // Taps and back presses are Android events. This is not Xbox hardware QA.
+    private void checkControllerAndPicnic() throws Exception {
+        final String pad = "DinoController.sync([[42,true]])";
+        final String hidden = "document.body.classList.contains('dino-no-launch')";
+        final String visible = "!document.getElementById('touchControlsToggle').hidden";
+        final String toggle = "touchControlsToggle";
+        eval(pad);
+        waitFor(visible + "&&" + hidden, 5000);
+        check("simulated Xbox minimizes launch controls", "true".equals(eval(hidden)), "Simulated connection");
+        locate(toggle); tap();
+        waitFor("!" + hidden, 5000);
+        eval(pad);
+        check("repeated detection respects Show", "false".equals(eval(hidden)), "Simulated repeated detection");
+        sendKeyDownUpSync(KeyEvent.KEYCODE_T);
+        waitFor(hidden, 5000);
+        eval("DinoController.sync([])");
+        waitFor("!" + hidden + "&&! (" + visible + ")", 5000);
+        check("disconnect restores launch controls", "true".equals(eval("document.getElementById('launchButton').offsetWidth>0")), "Simulated disconnect");
+        eval(pad);
+        waitFor(visible + "&&" + hidden, 5000);
+        sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
+        waitFor("__DINO_TEST.getState().state==='pause' && !(" + visible + ")", 5000);
+        locate("endButton"); tap();
+        waitFor("__DINO_TEST.getState().state==='goodbye'", 5000);
+        locate("goodbyeHome"); tap();
+        waitFor("__DINO_TEST.getState().state==='home'", 5000);
+        String gardenSave = eval("localStorage.getItem('dino-story-garden-v1')");
+        locate("picnicButton"); tap();
+        waitFor("DinoPicnic.isActive()&&!DinoPicnic.isPaused()&&" + visible, 5000);
+        check("Picnic opens with control toggle", "true".equals(eval(
+                "document.getElementById('touchControlsToggle').offsetWidth>0")), "Simulated Xbox present");
+        check("Picnic minimizes feeding button", "true".equals(eval("document.getElementById('picnicFeed').hidden")),
+                "Simulated Xbox present");
+        locate(toggle); tap();
+        waitFor("document.getElementById('touchControlsToggle').textContent==='Hide Touch Controls' && !document.getElementById('picnicFeed').hidden", 5000);
+        // Move using the native adapter endpoint. The manual touch choice must
+        // survive a switch of active input method within the same session.
+        SystemClock.sleep(250);
+        eval("DinoController.move(42,[0.9,0,0,0,0,0,0,0])");
+        waitFor("DinoPicnic.snapshot().cart>650", 5000);
+        eval("DinoController.move(42,[0,0,0,0,0,0,0,0])");
+        check("Picnic keeps Show after stick movement", "true".equals(eval(
+                "!document.getElementById('picnicFeed').hidden")), "Simulated controller axes");
+        locate("picnicFeed"); tap();
+        waitFor("DinoPicnic.snapshot().shots>0||DinoPicnic.snapshot().fed>0", 5000);
+        waitFor("DinoPicnic.snapshot().fed>0", 5000);
+        check("Picnic feeds by touch", Integer.parseInt(eval("DinoPicnic.snapshot().fed")) > 0,
+                "Android input event fed at least one dinosaur");
+        sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
+        waitFor("DinoPicnic.isPaused()&&! (" + visible + ")", 5000);
+        check("Back pauses Picnic", "true".equals(eval("DinoPicnic.isPaused()")), "Native Back");
+        eval("DinoController.sync([])");
+        locate("picnicHome"); tap();
+        waitFor("!DinoPicnic.isActive()&&DINO_ANDROID.getState()==='home'",5000);
+        check("Picnic preserves Garden progress", gardenSave.equals(
+                eval("localStorage.getItem('dino-story-garden-v1')")), "Separate modes");
+    }
+
     private WebView findWeb(View view) {
         if(view instanceof WebView)return(WebView)view;
         if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++){WebView found=findWeb(group.getChildAt(i));if(found!=null)return found;}}

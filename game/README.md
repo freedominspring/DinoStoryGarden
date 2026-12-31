@@ -2,9 +2,11 @@
 
 A local dinosaur tapping game for a child and a grown-up. Includes 36 levels across six story chapters, AI-generated dinosaur sprites, animated feedback, and original synthesized sound effects.
 
-**Version 1.1.0:** resting fingers no longer block new taps; Android pinch/double-tap zoom is disabled; egg stages spin 15% faster. Wins now rotate among T. rex, Triceratops, Stegosaurus and Brontosaurus, with a pictured species label and future VoiceStudio narration hook. The preceding species is never selected twice in a row.
+**Version 1.2.0** adds Dino Picnic with four waves of fruit, eight dancing friends across Garden wins, effect volume and gamepad settings. Open the [developer guide](../DEVELOPER.md) for the current build workflow and controls.
 
-The latest Windows release is a setup EXE. If a registered copy is found, choose Upgrade, Install a second copy or Uninstall explicitly. The optional Source Code checkbox supplies editable source. Uninstall preserves the complete source folder and saved browser profiles. Release source, versions and asset hashes are recorded in Git; latest APK/setup backups go to OneDrive's writing/game folder.
+**Version 1.1.0** resting fingers no longer block new taps; Android pinch/double-tap zoom is disabled; egg stages spin 15% faster. Wins now rotate among T. rex, Triceratops, Stegosaurus and Brontosaurus, with a pictured species label and future VoiceStudio narration hook. The preceding species is never selected twice in a row.
+
+The latest Windows release is a setup EXE. If a registered copy is found, choose Upgrade, Install a second copy or Uninstall explicitly. The optional Source Code checkbox supplies editable source. Uninstall preserves the complete source folder and saved browser profiles. Release source, versions and asset hashes are recorded in Git; the distribution includes ZIP archives and a self-contained APK.
 
 The October 11 version adds glowing leaf trails, bigger impact bounces, a musical streak reward every three consecutive successful taps, a last-three-leaves countdown, and a scrapbook of 36 illustrated dinosaur stamps. Winning an adventure collects its stamp; replaying it keeps the same stamp. Existing browser saves automatically show stamps for their completed adventures.
 

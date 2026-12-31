@@ -1,44 +1,31 @@
 # Dino Story Garden
 
-An offline dinosaur game for supervised shared play. The tapping game has 36 adventures, six picture storybooks, musical hit feedback and a stamp scrapbook. Cretaceous Run adds a separate 3D cooperative safari for Windows.
+A little dinosaur adventure for a child and a grown-up to play together. Play offline, take turns naming pictures, and stop for a story whenever you like.
 
-## Source and releases
+**[Get the game](https://github.com/freedominspring/DinoStoryGarden/releases)** · [Developer guide](DEVELOPER.md) · [Release notes](CHANGELOG.md) · [Windows setup](installer/README.md) · [Android](android/DEVELOPMENT.md)
 
-- `game/`: the one canonical copy of browser source, sprite atlases, models and audio.
-- `android/`: native Android host and instrumentation tests. Game files are staged under `work/` when building.
-- `installer/`: per-user Windows setup, launcher and owned-file uninstall worker.
-- `scripts/`: reproducible staging, build and release recording.
-- `tests/`: browser and core regression tests.
-- `releases/`: small version/commit/asset/artifact hash records.
+| Adventure | How to play | Platform |
+| --- | --- | --- |
+| Story Garden | Find a gap in the spinning target. Send leaves with a tap or Space. Earn 36 stamps, meet a dancing dinosaur and read six picture books. | Windows and Android |
+| Dino Picnic | Tap a hungry friend, or slide the cart and hold to toss fruit. Feed four groups of dinosaurs. No lives or time pressure. | Windows and Android starting with 1.2 |
+| Cretaceous Run | Take a solo ride or share a split screen. Toss food so the dinosaurs stop and eat. | Windows |
 
-Generated APKs, EXEs, exports, caches, test installs and signing secrets are excluded from Git. There is no archive copy for each version. Git tracks the source and each distinct canonical asset; tags identify release source.
+![The four new picnic dinosaurs](game/assets/picnic-dinosaurs.png)
 
-## Latest downloads
+## Playing together
 
-The stable filenames are `outputs/DinoStoryGarden-Setup-latest.exe` and `outputs/DinoStoryGarden-Android.apk`. The existing APK download filename is retained. The same verified files are copied to `DINO_BACKUP_DIR`. Only this game's two latest filenames and its latest metadata are replaced.
+Try saying “apple,” then “red apple,” then “more apple?” Pause for a gesture or answer and follow the child's lead. A wave, a point and a tap all count. On a story page, ask what might happen next. The game never scores speech. The dinosaurs and their fruit picnic are imaginative play.
 
-Windows setup detects registered copies and requires an explicit upgrade, second-copy or uninstall choice. An optional checkbox installs editable source in **Source Code**. Copies have independent browser profiles. Uninstall keeps saved profiles, modified source and unrelated files. Android uses package `com.dinostorygarden.tapping` and the same private signing identity for updates. Device saves survive an APK update; clearing app storage or uninstalling Android removes those saves.
+Use **Grown-ups** for Gentle play, slower turns, less motion, mute, effects volume and controls. Garden saves progress locally. Picnic starts a fresh four-round outing each time. The app does not send play data anywhere. Spoken narration is a future addition.
 
-## Build an update
+## Installing
 
-Use Node.js 20+, NSIS, Java 17/21 and the Android SDK tools documented in `android/README.md`. Private signing files remain outside Git. Set `JAVA_HOME`, `ANDROID_HOME` and `DINO_SIGNING_PROPERTIES` when using a different build PC.
+Choose a release that includes your preferred mode. For Windows, extract the entire setup ZIP, then run the included EXE. Pick the existing installation to upgrade or install an independent copy. Version 1.0 is portable. On Android, use the release APK. Keep existing app data when updating. The game uses landscape orientation.
 
-1. Change canonical source and increment `release-version.json`'s version and Android version code.
-2. Run appropriate tests. `npm install --ignore-scripts` supplies pinned browser test tooling; use the installed Edge browser or supply its path through the test helper's environment setting.
-3. Refresh narration text inventory with `node scripts/build-audio-manifest.cjs`. Commit all release source, tests and installer code. Keep generated files out of the commit.
-4. Run `scripts/Build-Release.ps1 -AndroidSerial <running-emulator-or-test-device>`. It stages the recorded commit, generates offline Safari data, builds both artifacts, runs installer/native tests, verifies that results match artifact hashes, then makes the verified backup copies and release record. `-BuildOnly` allows separate final QA before publication using verify-release.cjs and record-release.cjs.
-5. Commit `releases/<version>.json`, then create `source-v<version>` pointing to that record's **sourceCommit**, not the later metadata commit. Release recording refuses mismatched, changed or untested artifacts.
+Developers can download the matching **DinoStoryGarden-Source.zip**. The shared implementation and art live in `game/`, the Android host in `android/`, and the Windows installer and launchers in `installer/`. See [how to build from a checkout or ZIP](DEVELOPER.md).
 
-Do not publish an old APK alongside new Windows code. `-SkipAndroid` builds Windows only and deliberately skips automatic mixed-platform publication; use it only when the user has paused Android work, and record/verify the Windows-only release separately.
+## License and credits
 
-## Restore an older release
+Copyright (c) 2026 Joseph Leo Hickey III. Original project code and documentation are available under the [MIT License](LICENSE).
 
-Read its record in `releases/`, create a detached Git worktree at `sourceCommit`, and use `scripts/prepare-release.cjs <commit>` to recreate its game payload. The asset hashes identify the exact art/audio. Rebuild with the recorded version's source and pinned toolchain, using the retained private Android key. Rebuilt EXEs may have different binary timestamps even when source and assets match.
-
-The imported `source-v1.0.0` baseline preserves the previously shipped October 11 game/native code. Its old Android project expects game files in `app/src/main/assets/game/`; supply a generated game stage there when rebuilding that baseline. Its portable Windows game predates the setup installer. Earlier pre-Git iterations cannot be reconstructed from this repository.
-
-## Toddler update 1.1.0
-
-New touch contacts can launch leaves while other fingers remain on the screen. Single-flight timing and a short cooldown prevent duplicate shots. Pinch and double-tap zoom are disabled in the Android host and game viewport. Egg stages rotate 15% faster; speed settings and Gentle assistance still apply.
-
-Wins choose a dancing T. rex, Triceratops, Stegosaurus or Brontosaurus without repeating the preceding species. The three existing T. rex costumes and five dances are included. `reward.species.*` local narration hooks are ready for later VoiceStudio recordings; no new voice recordings are included.
+Third-party content retains its own terms. The [audio credits](game/safari/AUDIO_CREDITS.md) include **Toy Car Motor Loop** by qubodup under CC BY 3.0, the original link and the edits. See the [dinosaur models](game/safari/assets/models/LICENSE-AND-SOURCES.txt), [Three.js license](game/safari/vendor/THREE-LICENSE.txt), [Android notices](android/THIRD_PARTY_NOTICES.md) and [artwork provenance](game/ART_NOTES.md). Keep these notices with redistributed copies.

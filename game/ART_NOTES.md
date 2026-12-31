@@ -8,6 +8,8 @@ Generated with the built-in image generation tool for this game. The transparent
 - `assets/trex-party.png`: three silly T. rex costumes, each with three dance poses, generated with the built-in image tool on October 8, 2026.
 - `assets/reward-dinosaurs.png`: Triceratops, Stegosaurus and Brontosaurus, with three dance poses each, generated using the built-in image tool on October 14, 2026. Exact provenance and prompt are in `assets/reward-dinosaurs.provenance.json`; measured crop rectangles in celebration.js preserve complete feet, plates, horns and tails.
 
+- `assets/picnic-dinosaurs.png`: four full-body friends in a 2×2 grid. The amber Parasaurolophus, teal Ankylosaurus, pink Spinosaurus and feathered violet Velociraptor appear in both 2D modes. The new Windows icon depicts a T. rex reading a storybook. See [artwork generation prompts and provenance](assets/picnic-art.provenance.json).
+
 ## Exact generation prompts
 
 ### Asset 4 — T. rex win party (October 8, 2026)

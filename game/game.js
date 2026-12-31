@@ -15,9 +15,35 @@
   document.body.classList.toggle('android-app',androidApp);
   const narration = Object.assign({}, content.strings);
   const defaults = () => ({version:1, current:1, completed:[], round:null, pendingStory:null, settings:{mode:'gentle', speed:1, sound:true, reducedMotion:false}});
-  let progress = defaults(), saveAvailable = true;
+  let progress = defaults(), saveAvailable = true, saveBlocked = false;
+  const previousKey = SAVE_KEY+'-previous';
+  function unpackSave(raw){
+    if(!raw || raw.length>32768)return null;
+    let data;
+    try{data=JSON.parse(raw);}catch{return null;}
+    if(data?.version!==1 || !Array.isArray(data.completed) || !Number.isInteger(data.current)
+        || data.current<1 || data.current>36 || !data.completed.every(id=>Number.isInteger(id)&&id>=1&&id<=36))return null;
+    const r=data.round;
+    if(r!=null && (r.id!==data.current || !Array.isArray(r.hits) || !r.hits.every(Number.isFinite)
+        || r.hits.length>=content.levels[r.id-1].hitsRequired || !Number.isFinite(r.rotation)))return null;
+    return data;
+  }
+  function storageWarning(line){
+    saveAvailable=false;$('saveNotice').hidden=false;$('saveNotice').textContent=line;
+  }
   try {
-    const parsed = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+    const raw=localStorage.getItem(SAVE_KEY);
+    let parsed=unpackSave(raw);
+    if(!parsed){
+      const last=unpackSave(localStorage.getItem(previousKey));
+      if(last){
+        parsed=last;
+        storageWarning('The last good garden save was restored.');
+      }else if(raw!==null){
+        saveBlocked=true;
+        storageWarning('This save needs help. Play is temporary until a grown-up restores or resets progress.');
+      }
+    }
     if (parsed && parsed.version === 1) {
       progress.current = Number.isInteger(parsed.current) ? Math.max(1,Math.min(36,parsed.current)) : 1;
       progress.completed = [...new Set((Array.isArray(parsed.completed)?parsed.completed:[]).filter(x=>Number.isInteger(x)&&x>=1&&x<=36))];
@@ -26,13 +52,13 @@
       progress.round = parsed.round || null;
       progress.pendingStory = Number.isInteger(parsed.pendingStory)&&parsed.pendingStory>=0&&parsed.pendingStory<6?parsed.pendingStory:null;
     }
-  } catch (_) { /* Start fresh after malformed or unavailable local storage. */ }
+  } catch (_) { saveBlocked=true;storageWarning('Progress cannot be saved in this browser session.'); }
   let state='loading', round=null, level=null, clock=0, lastTime=0, hitTime=-100, missTime=-100, winTime=-100, cheerTime=-100;
   let pendingWin=false, feedbackUntil=0, settingsReturn='home', shelfReturn='home', page=0, storyChapter=0, storyFromWin=false, storyStarted=0;
   let visibleBeforePause='play', voice=null, lastInputType='pointer';
   let streak=0, bestStreak=0, streakTime=-100, nearWinPlayed=false, levelStarted=0, newStamp=false, lifecyclePaused=false;
   const reduced = () => progress.settings.reducedMotion;
-  const party = new window.DinoParty(partyCanvas,{getImage:()=>images['trex-party'],getRewardImage:()=>images['reward-dinosaurs'],getReducedMotion:reduced});
+  const party = new window.DinoParty(partyCanvas,{getImage:()=>images['trex-party'],getRewardImage:()=>images['reward-dinosaurs'],getFriends:()=>images['picnic-dinosaurs'],getReducedMotion:reduced});
   const text = (id,value,stringId) => { $(id).textContent=value; if(stringId) {narration[stringId]=value;$(id).dataset.audioId=stringId;} };
   function speak(id) {
     // Fixed local files can be supplied later in audio-map.js. No live API call.
@@ -42,9 +68,18 @@
     voice=new Audio(path);voice.volume=.7;voice.play().catch(()=>{});
   }
   function save() {
-    try {localStorage.setItem(SAVE_KEY,JSON.stringify(progress));saveAvailable=true;} catch (_) {saveAvailable=false;$('saveNotice').hidden=false;}
+    if(saveBlocked)return;
+    try {
+      const next=JSON.stringify(progress), current=localStorage.getItem(SAVE_KEY);
+      if(current===next)return;
+      if(!unpackSave(next))throw Error('Invalid save');
+      if(unpackSave(current))localStorage.setItem(previousKey,current);
+      localStorage.setItem(SAVE_KEY,next);
+      saveAvailable=true;
+    }catch{storageWarning('Progress cannot be saved in this browser session.');}
   }
   function saveRound() {
+    if(state==='picnic')return;
     if(round && level && !round.done) progress.round={id:level.id,hits:round.hits.slice(),rotation:round.rotation,misses:round.misses};
     save();
   }
@@ -73,6 +108,7 @@
     text('playButton',{story:'Read our story  →',replay:'Play again  ▶',continue:'Keep exploring  →',start:'Let’s play  ▶'}[playVariant],'UI.play.'+playVariant);
     sound.stop();if(voice)voice.pause();
     $('playButton').focus({preventScroll:true});
+    window.DinoController?.refresh();
   }
   function applySettings() {
     sound.setMuted(!progress.settings.sound);
@@ -154,7 +190,7 @@
   }
   function onWin() {
     if(pendingWin)return;
-    pendingWin=true;winTime=clock;cheerTime=clock;const reward=party.start();sound.win();sound.party(reward.dance);
+    pendingWin=true;winTime=clock;cheerTime=clock;const reward=party.start();sound.win();sound.party(reward.dance);sound.dino(window.DinoParty.species.findIndex(d=>d.id===reward.species));
     partyCanvas.setAttribute('aria-label',reward.speciesCue || 'A dinosaur dances to celebrate your win');
     // VoiceStudio can later supply reviewed local clips for these stable IDs.
     if(reward.audioId)speak(reward.audioId);
@@ -223,6 +259,18 @@
   action('pauseButton',pause);action('homeButton',pause);action('resumeButton',resume);action('endButton',goodbye);action('winHome',goodbye);
   action('nextButton',()=>{if(level.index===5)openStory(level.chapter,true);else startLevel(level.id+1);});
   action('settingsButton',showSettings);action('pauseSettings',showSettings);action('settingsDone',settingsDone);
+  action('picnicButton',()=>{
+    if(state!=='home')return;
+    fullscreenOnStart();
+    cancelAnimationFrame(gardenFrame);
+    state='picnic';
+    $('home').hidden=true;
+    sound.stop();
+    window.DinoPicnic.start({sound, reducedMotion:reduced, images:{
+      friends:images['picnic-dinosaurs'],reward:images['reward-dinosaurs'],trex:images['trex-party']
+    },onHome:()=>{ awaitNeutral=true;enterHome();lastTime=performance.now();gardenFrame=requestAnimationFrame(frame); }});
+    window.DinoController?.refresh();
+  });
   action('safariButton',()=>{saveRound();location.href='safari/index.html';});
   action('soundButton',()=>{progress.settings.sound=!progress.settings.sound;applySettings();save();});action('fullButton',fullscreen);
   action('wordReplay',()=>{cheerTime=clock;showFeedback(level.word+'!',false,1.8);sound.page();speak('level.'+level.id+'.phrase');});
@@ -230,27 +278,31 @@
   action('rewardButton',showRewards);action('rewardClose',enterHome);
   action('storyPrevious',()=>{if(page>0){page--;renderStoryText();sound.page();}});action('goodbyeHome',enterHome);
   action('resetButton',()=>$('resetConfirm').hidden=false);action('resetNo',()=>$('resetConfirm').hidden=true);
-  action('resetYes',()=>{const settings=progress.settings;progress=defaults();progress.settings=settings;round=null;level=null;save();enterHome();});
+  action('resetYes',()=>{saveBlocked=false;const settings=progress.settings;progress=defaults();progress.settings=settings;round=null;level=null;save();
+    if(saveAvailable){try{localStorage.removeItem(previousKey);}catch{}$('saveNotice').hidden=true;}
+    enterHome();});
   $('modeSelect').addEventListener('change',()=>{progress.settings.mode=$('modeSelect').value;});
   $('speedSelect').addEventListener('change',()=>{progress.settings.speed=Number($('speedSelect').value);});
   $('soundToggle').addEventListener('change',()=>{progress.settings.sound=$('soundToggle').checked;sound.setMuted(!progress.settings.sound);});
   $('motionToggle').addEventListener('change',()=>{progress.settings.reducedMotion=$('motionToggle').checked;document.body.classList.toggle('reduce-motion',reduced());});
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'){e.preventDefault();handleBack();return;}
-    if(e.code==='Space'||e.code==='Enter'){
+    if(e.key==='Escape'){e.preventDefault();if(!e.repeat)handleBack();return;}
+    if(state==='picnic')return;
+    if(window.DinoBindings(e.code)==='Space'||e.code==='Enter'){
       if(e.repeat){e.preventDefault();return;}
       if(state==='play'){e.preventDefault();lastInputType='keyboard';fire();}
     }
     if(e.key==='Tab' && !$('shade').hidden){const p=panels.map($).find(x=>!x.hidden);if(p){const f=[...p.querySelectorAll('button:not([disabled]),select,input')].filter(x=>x.offsetParent!==null);const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}}
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});window.addEventListener('blur',()=>{if(state==='play')pause();});
-  window.addEventListener('beforeunload',saveRound);
+  window.addEventListener('beforeunload',()=>{if(state!=='picnic')saveRound();});
   function handleBack(){
+    if(state==='picnic'){window.DinoPicnic.back();return true;}
     if(state==='play')pause();else if(state==='pause')resume();else if(state==='settings')settingsDone();else if(state==='story')closeStory();else if(state==='shelf'||state==='rewards')enterHome();else if(state==='win')goodbye();else if(state==='goodbye')enterHome();
     return true;
   }
   window.DINO_ANDROID={
-    pause(){lifecyclePaused=true;pause();saveRound();sound.stop();if(voice)voice.pause();},
+    pause(){lifecyclePaused=true;if(state==='picnic'){window.DinoPicnic.pause();return;}pause();saveRound();sound.stop();if(voice)voice.pause();},
     wake(){lifecyclePaused=false;lastTime=performance.now();},
     back(){return handleBack();},ready(){return state!=='loading';},getState(){return state;}
   };
@@ -399,7 +451,67 @@
       if(page===2){for(let i=0;i<5;i++)star(c,355+i*65,60+(i%2)*15,9,clock*.2,'#dab369');}
     }
   }
+  // One owner polls a controller in each scene. Read edge transitions, so a
+  // held A that opened a level cannot spend the first leaf in that level.
+  let heldPad = {}, gardenFrame = 0, awaitNeutral = false;
+  function pollControls(){
+    if(state==='loading'||lifecyclePaused)return;
+    let pads=[];
+    try {pads=window.DinoController?.pads() ?? navigator.getGamepads?.() ?? [];} catch {return;}
+    const live=Array.from(pads).filter(p=>p && p.connected!==false);
+    if(!live.length || document.hidden){heldPad={};awaitNeutral=false;return;}
+    const key=n=>live.some(p=>p.buttons?.[n]?.pressed || p.buttons?.[n]?.value>.5);
+    const axis=(n,dir)=>live.some(p=>dir*(window.DinoController?.calibrateAxis(p.axes?.[n]||0)??0)>.5);
+    const next={go:key(0)||key(7),back:key(1),menu:key(9),l:key(14)||axis(0,-1),r:key(15)||axis(0,1),up:key(12)||axis(1,-1),down:key(13)||axis(1,1)};
+    const old=heldPad;heldPad=next;
+    if(awaitNeutral){awaitNeutral=Object.values(next).some(Boolean);return;}
+    const pressed=k=>next[k]&&!old[k];
+    if(state==='play'){
+      if(pressed('menu')||pressed('back'))pause();
+      else if(pressed('go'))fire();
+      return;
+    }
+    if(pressed('back')||pressed('menu')&&state==='pause'){handleBack();return;}
+    const menu=panels.map($).find(el=>!el.hidden) || $('home');
+    const items=[...menu.querySelectorAll('button,select,input')].filter(el=>!el.disabled&&el.getClientRects().length);
+    if(!items.length)return;
+    const focus=document.activeElement;
+    const i=items.indexOf(focus);
+    const dx=Number(pressed('r'))-Number(pressed('l'));
+    const dy=Number(pressed('down'))-Number(pressed('up'));
+    if(focus?.tagName==='SELECT' && i>=0&&(dx||pressed('go'))){
+      focus.selectedIndex=(focus.selectedIndex+(dx||1)+focus.options.length)%focus.options.length;
+      focus.dispatchEvent(new Event('change',{bubbles:true}));return;
+    }
+    if(dx||dy){
+      const el=items[i<0?0:(i+(dy||dx)+items.length)%items.length];
+      el.focus(); el.scrollIntoView({block:'nearest'});sound.click();
+    }else if(pressed('go'))(items[i]||items[0]).click();
+  }
+
+  // Keep device preferences out of the child's story progress. Arrows,
+  // Enter and Space always work, even if someone configures a duplicate.
+  const keys={KeyA:'ArrowLeft',KeyD:'ArrowRight',KeyF:'Space'};
+  const binding=$('bindingSelect');
+  function loadBindings(){
+    try {if(localStorage.getItem('dino-bindings')==='letters')binding.value='letters';}catch{}
+  }
+  loadBindings();
+  binding.addEventListener('change',()=>{try{localStorage.setItem('dino-bindings',binding.value);}catch{}});
+  window.DinoBindings=code=>binding.value==='letters'&&keys[code]||code;
+  const volume=$('effectVolume');
+  try {volume.value=localStorage.getItem('dino-volume')||'65';}catch{}
+  sound.setVolume(Number(volume.value)/100);
+  volume.addEventListener('change',()=>{
+    sound.setVolume(Number(volume.value)/100);
+    try{localStorage.setItem('dino-volume',volume.value);}catch{}
+    sound.click();
+  });
+
   function frame(now){
+    if(state==='picnic')return;
+    pollControls();
+    if(state==='picnic')return;
     // A queued Android animation frame can predate a resume/wake timestamp.
     let dt=lastTime?Math.max(0,Math.min((now-lastTime)/1000,.05)):0;lastTime=now;
     const active=!lifecyclePaused&&(state==='play'||state==='home'||state==='story'||state==='win'||state==='goodbye');
@@ -412,10 +524,10 @@
     drawEffects(active?dt:0);
     if(state==='story')drawStory();
     if(clock>feedbackUntil)$('feedback').classList.remove('show');
-    requestAnimationFrame(frame);
+    gardenFrame=requestAnimationFrame(frame);
   }
   function loadImage(name){return new Promise(resolve=>{const im=new Image();im.onload=()=>{images[name]=im;resolve();};im.onerror=()=>{console.error('Missing game art: '+name);resolve();};im.src='assets/'+name+'.png';});}
-  Promise.all(['garden','dinosaurs','orbs','trex-party','reward-dinosaurs'].map(loadImage)).then(()=>{$('loading').hidden=true;applySettings();enterHome();requestAnimationFrame(frame);});
+  Promise.all(['garden','dinosaurs','orbs','trex-party','reward-dinosaurs','picnic-dinosaurs'].map(loadImage)).then(()=>{$('loading').hidden=true;applySettings();enterHome();gardenFrame=requestAnimationFrame(frame);});
   // All strings generated by the UI can be exported by the authoring tools.
   window.DINO_NARRATION_STRINGS=narration;
   if(new URLSearchParams(location.search).has('test'))window.__DINO_TEST={

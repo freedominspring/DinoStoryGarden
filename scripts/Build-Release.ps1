@@ -9,6 +9,10 @@ $stage=Get-Content -LiteralPath (Join-Path $repoRoot 'work/release-stage/stage-i
 & (Join-Path $repoRoot 'installer/Build-Setup.ps1') -GameDir $stage.gameDir -SourceDir $stage.sourceDir -Version $stage.version -Commit $stage.sourceCommit
 if($LASTEXITCODE -ne 0){throw 'Windows setup build failed.'}
 if(-not $SkipAndroid){& (Join-Path $repoRoot 'android/build-release.ps1') -GameDir $stage.gameDir -SourceCommit $stage.sourceCommit -BuildTests;if($LASTEXITCODE -ne 0){throw 'Android build failed.'}}
+if(-not $SkipAndroid){
+ & $Node (Join-Path $PSScriptRoot 'package-release.cjs')
+ if($LASTEXITCODE -ne 0){throw 'Delivery archive validation failed.'}
+}
 if($BuildOnly){Write-Output 'Release files built. Run final QA and verify-release.cjs before record-release.cjs.';exit}
 & (Join-Path $repoRoot 'installer/Test-Setup.ps1') -Setup (Join-Path $repoRoot 'outputs/DinoStoryGarden-Setup-latest.exe') -TestRoot (Join-Path $repoRoot 'work/release-stage/windows-qa')
 if($LASTEXITCODE -ne 0){throw 'Windows setup lifecycle verification failed.'}

@@ -19,7 +19,11 @@
     Object.freeze({ id: 'trex', label: 'T. rex', cue: 'It’s a T. rex!', audioId: 'reward.species.trex' }),
     Object.freeze({ id: 'triceratops', label: 'Triceratops', cue: 'It’s a triceratops!', audioId: 'reward.species.triceratops' }),
     Object.freeze({ id: 'stegosaurus', label: 'Stegosaurus', cue: 'It’s a stegosaurus!', audioId: 'reward.species.stegosaurus' }),
-    Object.freeze({ id: 'brontosaurus', label: 'Brontosaurus', cue: 'It’s a brontosaurus!', audioId: 'reward.species.brontosaurus' })
+    Object.freeze({ id: 'brontosaurus', label: 'Brontosaurus', cue: 'It’s a brontosaurus!', audioId: 'reward.species.brontosaurus' }),
+    Object.freeze({ id: 'parasaurolophus', cell: 0, label: 'Parasaurolophus', cue: 'It’s a parasaurolophus!', audioId: 'reward.species.parasaurolophus' }),
+    Object.freeze({ id: 'ankylosaurus', cell: 1, label: 'Ankylosaurus', cue: 'It’s an ankylosaurus!', audioId: 'reward.species.ankylosaurus' }),
+    Object.freeze({ id: 'spinosaurus', cell: 2, label: 'Spinosaurus', cue: 'It’s a spinosaurus!', audioId: 'reward.species.spinosaurus' }),
+    Object.freeze({ id: 'velociraptor', cell: 3, label: 'Velociraptor', cue: 'It’s a velociraptor!', audioId: 'reward.species.velociraptor' })
   ]);
   // Source rectangles measured against the canonical 1254 x 1254 PNG. The
   // generated rows are not perfectly equidistant, so blind thirds clip feet.
@@ -85,6 +89,7 @@
       if (!this.ctx) throw new Error('A 2D canvas context is required.');
       this.getImage = typeof options.getImage === 'function' ? options.getImage : () => null;
       this.getRewardImage = typeof options.getRewardImage === 'function' ? options.getRewardImage : () => null;
+      this.getFriends = typeof options.getFriends === 'function' ? options.getFriends : () => null;
       this.getReducedMotion = typeof options.getReducedMotion === 'function' ? options.getReducedMotion : () => false;
       this.duration = options.duration === undefined ? 3.05 : options.duration;
       this.active = false;
@@ -109,13 +114,18 @@
     }
 
     start() {
-      // Four equally likely species; thereafter choose uniformly among the
-      // other three. Legacy callers without the new atlas still get T. rex.
-      const rewardImage = this.getRewardImage();
-      const hasRewards = rewardImage && (rewardImage.naturalWidth || rewardImage.width) > 0
-        && (rewardImage.naturalHeight || rewardImage.height) > 0 && rewardImage.complete !== false;
-      const choices = hasRewards ? SPECIES.map((_, index) => index).filter(index => index !== this._lastSpecies) : [0];
-      const speciesIndex = choices[Math.floor(Math.random() * choices.length)];
+      // Shuffle bags let every friend visit once in eight wins. Check both
+      // atlases each round, even for legacy pages without a picnic sheet.
+      const loaded = im => !!im && (im.naturalWidth || im.width) > 0 &&
+        (im.naturalHeight || im.height) > 0 && im.complete !== false;
+      const count = loaded(this.getRewardImage()) ? (loaded(this.getFriends()) ? SPECIES.length : 4) : 1;
+      if (!this._bag?.length || count !== this._count) {
+        this._count = count;
+        this._bag = Array.from({length:count}, (_,i)=>i);
+      }
+      const choices = this._bag.filter(i=>i !== this._lastSpecies || this._bag.length===1);
+      const speciesIndex = choices[Math.floor(Math.random()*choices.length)];
+      this._bag.splice(this._bag.indexOf(speciesIndex),1);
       this._lastSpecies = speciesIndex;
       this.species = SPECIES[speciesIndex].id;
       // Select among all 15 pairs, excluding the preceding pair after the first.
@@ -318,7 +328,8 @@
       ctx.translate(CENTER_X + motion.x, CENTER_Y + motion.y);
       ctx.rotate(motion.angle);
       ctx.scale(pop * motion.sx, pop * motion.sy);
-      const image = this.species === 'trex' ? this.getImage() : this.getRewardImage();
+      const cell = SPECIES[this._lastSpecies]?.cell;
+      const image = cell != null ? this.getFriends() : this.species === 'trex' ? this.getImage() : this.getRewardImage();
       const width = image && (image.naturalWidth || image.width);
       const height = image && (image.naturalHeight || image.height);
       if (image && width > 0 && height > 0 && image.complete !== false) {
@@ -326,6 +337,12 @@
           const cellWidth = width / 3, cellHeight = height / 3;
           ctx.drawImage(image, this.variant * cellWidth, this.frame * cellHeight,
             cellWidth, cellHeight, -SPRITE_SIZE / 2, -SPRITE_SIZE / 2, SPRITE_SIZE, SPRITE_SIZE);
+        } else if (cell != null) {
+          // Each friend occupies one alpha cell. The five dances animate the
+          // whole pose, with a playful change of direction on alternate beats.
+          if (!reduced && this.frame===2 && this.dance===1) ctx.scale(-1,1);
+          ctx.drawImage(image,(cell%2)*width/2,Math.floor(cell/2)*height/2,
+            width/2,height/2,-205,-205,410,410);
         } else {
           const frames = REWARD_FRAMES[this.species], frame = frames[this.frame];
           const scale = 420 / Math.max(...frames.map(rect => rect[3]));

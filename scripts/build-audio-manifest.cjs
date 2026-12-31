@@ -89,6 +89,8 @@ const feedback = [
   'You did it!', 'Use F11 for full screen', ...content.levels.map(l=>l.word+'!')
 ];
 for(const line of feedback)add('UI.feedback.'+line.toLowerCase().replace(/[^a-z0-9]+/g,'_'),line,'feedback','Brief on-screen gameplay or replay feedback',false,true);
+add('UI.recovered','The last good garden save was restored.','save','Recovered from the backup slot');
+add('UI.damaged','This save needs help. Play is temporary until a grown-up restores or resets progress.','save','Preserve corrupted data');
 add('UI.accessibility.sound.on','Turn sound on','accessibility','Sound button when muted');
 for(const [id,value,context] of [
   ['canvas.assistance','A little more time','Temporary gentle-mode slowing label'],
@@ -132,12 +134,16 @@ for(const token of tokens) {
   parent.textCount++;
   inventory('UI.static.'+parent.key+'.text'+parent.textCount,txt,/^[^\p{L}\p{N}]+$/u.test(txt)?'decorative_symbol':'static_ui','index.html '+parent.key+' text '+parent.textCount);
 }
+for (const [id,line] of Object.entries(require(path.join(base,'picnic.js')).narration))
+  add(id,line,'picnic','Dino Picnic interface and wave rewards');
+for (const [id,line] of Object.entries({'touch.show':'Show Touch Controls','touch.hide':'Hide Touch Controls','pad.sensitivity':'Stick sensitivity','pad.deadZone':'Stick dead zone','pad.gentle':'Gentle','pad.normal':'Normal','pad.fast':'Fast','pad.small':'Small','pad.medium':'Medium','pad.large':'Large'}))
+  add('UI.'+id,line,'controller','Controller options and touch overlay');
 // Validate all required runtime families against the current implementation and content.
 assert.equal(content.levels.length,36);
 assert.equal(content.chapters.length,6);
 assert.equal(entries.filter(e=>e.type==='story_page').length,18);
 assert.equal(entries.filter(e=>e.type==='level_phrase').length,36);
-assert.equal(entries.filter(e=>e.playback==='existing_narration_hook').length,58);
+assert.equal(entries.filter(e=>e.playback==='existing_narration_hook').length,54+rewardSpecies.length);
 assert(game.includes("'UI.play.'+playVariant"));
 assert(game.includes("'UI.continue.'+progress.completed.length"));
 for(const e of entries){assert.equal(e.status,'pending');assert.equal(e.audio_file,null);}
@@ -145,20 +151,20 @@ const manifest={
   schema_version:1,
   title:'Dino Story Garden future narration inventory',
   locale:'en-US',
-  generated_on:'2026-10-14',
+  generated_on:'2026-12-30',
   status:'No narration recordings generated or included; synthesized sound effects are present',
   scope:'Actual implemented runtime strings, all visible literal HTML text fragments, accessibility labels, canvas words, counters, and decorative text glyphs. Unused content.strings proposals are not imported.',
   text_policy:'Runtime strings preserve exact text, punctuation, case, and spaces. Literal HTML text-node whitespace is collapsed as in browser layout. Decorative glyphs are inventoried for completeness; production should choose their spoken meaning or use the associated control label.',
   current_hooks:{
     level_phrases:'level.<1..36>.phrase on level entry, completion, and Again',
     story_pages:'chapter.<chapter-id>.story.page.<0..2> on page entry, including previous/next navigation',
-    reward_species:'reward.species.<trex|triceratops|stegosaurus|brontosaurus> when the dancing reward appears; VoiceStudio recordings deferred',
+    reward_species:'reward.species.<species-id> when the dancing reward appears; VoiceStudio recordings deferred',
     other_entries:'Inventory only. Recording these does not wire playback into the current game. Add deliberate on-demand or state-entry playback later.',
     map:'audio-map.js: window.DINO_AUDIO_MAP[id] = local relative file path',
     current_sound_behavior:'Narration hooks obey the existing sound toggle and replace any currently playing voice clip.'
   },
-  counts:{entries:entries.length,chapters:6,levels:36,story_pages:18,existing_narration_hooks:58,html_fragments_or_attributes:sourceAudit.length},
-  sources:['content.js','game.js','index.html'].map(file=>({file,sha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(base,file))).digest('hex')})),
+  counts:{entries:entries.length,chapters:6,levels:36,story_pages:18,existing_narration_hooks:54+rewardSpecies.length,html_fragments_or_attributes:sourceAudit.length},
+  sources:['content.js','game.js','index.html','celebration.js','controller.js','picnic.js'].map(file=>({file,sha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(base,file))).digest('hex')})),
   entries,
   html_coverage:sourceAudit
 };

@@ -4,7 +4,7 @@ Unicode true
 !include "LogicLib.nsh"
 !include "FileFunc.nsh"
 !ifndef RELEASE_VERSION
-!define RELEASE_VERSION "1.1.0"
+!define RELEASE_VERSION "1.2.0"
 !endif
 !ifndef SOURCE_COMMIT
 !define SOURCE_COMMIT "unrecorded"
@@ -13,14 +13,16 @@ Name "Dino Story Garden ${RELEASE_VERSION}"
 OutFile "${OUTPUT_FILE}"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
-InstallDir "$LOCALAPPDATA\Programs\DinoStoryGarden"
+InstallDir "D:\Games\DinoStoryGarden"
+!define MUI_ICON "${ICON_FILE}"
+!define MUI_UNICON "${ICON_FILE}"
 ShowInstDetails show
 ShowUninstDetails show
 VIProductVersion "${RELEASE_VERSION}.0"
 VIAddVersionKey "ProductName" "Dino Story Garden"
 VIAddVersionKey "FileDescription" "Dino Story Garden per-user setup"
 VIAddVersionKey "FileVersion" "${RELEASE_VERSION}"
-VIAddVersionKey "LegalCopyright" "Dino Story Garden"
+VIAddVersionKey "LegalCopyright" "Copyright (c) 2026 Joseph Leo Hickey III"
 Var Mode
 Var InstanceId
 Var SourceEnabled
@@ -31,6 +33,15 @@ Var UpgradeRadio
 Var SecondRadio
 Var UninstallRadio
 Var SourceCheck
+Var DesktopCheck
+Var DesktopEnabled
+Var SourceOnlyRadio
+Var SourceTarget
+Var SourceEdit
+Var Browse
+Var Review
+Var InstanceVersion
+Var ConfirmText
 Var SelectedId
 Var SelectedPath
 Var ResultPath
@@ -44,8 +55,10 @@ Page custom ActionPage ActionLeave
 !define MUI_PAGE_CUSTOMFUNCTION_PRE DirectoryPre
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE DirectoryLeave
 !insertmacro MUI_PAGE_DIRECTORY
+Page custom SourcePage SourceLeave
+Page custom ReviewPage
 !insertmacro MUI_PAGE_INSTFILES
-!define MUI_FINISHPAGE_TEXT "Your selected action is complete. Open the game from the Windows Start menu.$\r$\n$\r$\nSaved games are kept separately and survive uninstall."
+!define MUI_FINISHPAGE_TEXT "Your selected action is complete. Start installed copies from the Windows Start menu. Saved games and extracted source survive uninstall."
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
@@ -54,7 +67,7 @@ Page custom ActionPage ActionLeave
 Function NewInstance
   System::Call 'ole32::CoCreateGuid(g .r0) i.r1'
   StrCpy $InstanceId $0 36 1
-  StrCpy $INSTDIR "$LOCALAPPDATA\Programs\DinoStoryGarden\$InstanceId"
+  StrCpy $INSTDIR "D:\Games\DinoStoryGarden\$InstanceId"
 FunctionEnd
 
 Function .onInit
@@ -71,6 +84,17 @@ Function .onInit
   ${GetOptions} $Parameters "/SOURCE=" $SourceEnabled
   ${GetOptions} $Parameters "/RESULT=" $ResultPath
   ${GetOptions} $Parameters "/TARGET=" $DirectoryOverride
+  ${GetOptions} $Parameters "/DESKTOP=" $DesktopEnabled
+  ${GetOptions} $Parameters "/SOURCETARGET=" $SourceTarget
+  ${If} $DesktopEnabled == ""
+    StrCpy $DesktopEnabled "0"
+  ${EndIf}
+  ${If} $SourceEnabled == ""
+    StrCpy $SourceEnabled "0"
+  ${EndIf}
+  ${If} $SourceTarget == ""
+    StrCpy $SourceTarget "D:\Source\Dino Story Garden Source v${RELEASE_VERSION}"
+  ${EndIf}
   StrCpy $0 0
   loop_instances:
     EnumRegKey $1 HKCU "${REGISTRY}" $0
@@ -101,7 +125,13 @@ Function .onInit
 FunctionEnd
 
 Function ConfigureAction
-  ${If} $Mode == "install"
+  ${If} $Mode == "source"
+    StrCpy $SourceEnabled 1
+    StrCpy $DesktopEnabled 0
+    StrCpy $InstanceId ""
+    StrCpy $INSTDIR "$SourceTarget"
+    Return
+  ${ElseIf} $Mode == "install"
     ${If} $InstanceCount != 0
       MessageBox MB_OK|MB_ICONSTOP "Existing copies were found. Choose upgrade, second or uninstall explicitly." /SD IDOK
       SetErrorLevel 2
@@ -114,6 +144,8 @@ Function ConfigureAction
     Call SelectExisting
   ${ElseIf} $Mode == "uninstall"
     Call SelectExisting
+    StrCpy $DesktopEnabled 0
+    StrCpy $SourceEnabled 0
   ${Else}
     MessageBox MB_OK|MB_ICONSTOP "Unknown setup action." /SD IDOK
     SetErrorLevel 2
@@ -141,53 +173,82 @@ Function SelectExisting
     SetErrorLevel 2
     Quit
   ${EndIf}
+  ReadRegStr $InstanceVersion HKCU "${REGISTRY}\$SelectedId" "Version"
   StrCpy $InstanceId $SelectedId
   StrCpy $INSTDIR $SelectedPath
 FunctionEnd
 
 Function ActionPage
-  !insertmacro MUI_HEADER_TEXT "Choose this installation" "Every copy has its own folder and saved progress."
+  !insertmacro MUI_HEADER_TEXT "Dino Story Garden" "Choose an action. Each installed copy has independent saves."
   nsDialogs::Create 1018
   Pop $ActionDialog
   ${If} $InstanceCount > 0
-    ${NSD_CreateLabel} 0 0 100% 13u "Installed copy:"
-    Pop $0
-    ${NSD_CreateDropList} 0 16u 100% 60u ""
+    ${NSD_CreateDropList} 0 0 100% 75u ""
     Pop $InstanceList
     StrCpy $0 0
     ${DoWhile} $0 < $InstanceCount
       ReadINIStr $1 "$PLUGINSDIR\instances.ini" "instances" "$0"
       ReadRegStr $2 HKCU "${REGISTRY}\$1" "InstallPath"
       ReadRegStr $3 HKCU "${REGISTRY}\$1" "Version"
-      ${NSD_CB_AddString} $InstanceList "$3 | $2"
+      ReadRegStr $4 HKCU "${REGISTRY}\$1" "DisplayName"
+      ${NSD_CB_AddString} $InstanceList "$4 | $3 | $2"
       IntOp $0 $0 + 1
     ${Loop}
     SendMessage $InstanceList ${CB_SETCURSEL} 0 0
-    ${NSD_CreateFirstRadioButton} 0 42u 100% 16u "Upgrade the selected copy (keep its saved progress)"
+    ${NSD_CreateFirstRadioButton} 0 23u 100% 14u "Upgrade the selected copy and keep its progress"
     Pop $UpgradeRadio
-    ${NSD_CreateAdditionalRadioButton} 0 63u 100% 16u "Install a second, independent copy"
+    ${NSD_CreateAdditionalRadioButton} 0 39u 100% 14u "Install a separate second copy"
     Pop $SecondRadio
-    ${NSD_CreateAdditionalRadioButton} 0 84u 100% 16u "Uninstall the selected copy (keep saves and source code)"
+    ${NSD_CreateAdditionalRadioButton} 0 55u 100% 14u "Uninstall the selected copy and keep saves and source"
     Pop $UninstallRadio
-    ${NSD_CreateCheckBox} 0 111u 100% 16u "Include editable source code in a 'Source Code' folder"
-    Pop $SourceCheck
   ${Else}
-    ${NSD_CreateLabel} 0 0 100% 36u "Install Dino Story Garden and Cretaceous Safari for this Windows user. No administrator access is needed."
+    ${NSD_CreateLabel} 0 0 100% 34u "Play Dino Story Garden, Dino Picnic and Cretaceous Safari. The game needs Microsoft Edge or Google Chrome."
     Pop $0
-    ${NSD_CreateCheckBox} 0 53u 100% 18u "Include editable source code in a 'Source Code' folder"
-    Pop $SourceCheck
-    ${NSD_CreateLabel} 0 88u 100% 35u "Your progress lives outside the installation folder. Uninstall keeps saved games, the Source Code folder and unrelated files."
-    Pop $0
+    ${NSD_CreateFirstRadioButton} 0 40u 100% 20u "Install for this Windows account (${RUNTIME_MIB} MiB)"
+    Pop $SecondRadio
+    ${NSD_Check} $SecondRadio
   ${EndIf}
-  ${If} $SourceEnabled == "1"
-    ${NSD_Check} $SourceCheck
+  ${NSD_CreateAdditionalRadioButton} 0 71u 100% 14u "Extract Windows and Android source only"
+  Pop $SourceOnlyRadio
+  ${NSD_CreateCheckBox} 0 96u 100% 16u "Also extract complete source with the game (${SOURCE_MIB} MiB)"
+  Pop $SourceCheck
+  ${NSD_CreateCheckBox} 0 116u 100% 16u "Add a desktop shortcut for this copy"
+  Pop $DesktopCheck
+  ${NSD_SetState} $SourceCheck $SourceEnabled
+  ${NSD_SetState} $DesktopCheck $DesktopEnabled
+  ${NSD_OnClick} $SourceOnlyRadio ChoicesChanged
+  ${NSD_OnClick} $SecondRadio ChoicesChanged
+  ${If} $InstanceCount > 0
+    ${NSD_OnClick} $UpgradeRadio ChoicesChanged
+    ${NSD_OnClick} $UninstallRadio ChoicesChanged
   ${EndIf}
   nsDialogs::Show
 FunctionEnd
 
+Function ChoicesChanged
+  Pop $0
+  ${NSD_GetState} $SourceOnlyRadio $1
+  StrCpy $2 0
+  ${If} $InstanceCount > 0
+    ${NSD_GetState} $UninstallRadio $2
+  ${EndIf}
+  ${If} $1 == ${BST_CHECKED}
+  ${OrIf} $2 == ${BST_CHECKED}
+    EnableWindow $DesktopCheck 0
+    EnableWindow $SourceCheck 0
+  ${Else}
+    EnableWindow $DesktopCheck 1
+    EnableWindow $SourceCheck 1
+  ${EndIf}
+FunctionEnd
+
 Function ActionLeave
   ${NSD_GetState} $SourceCheck $SourceEnabled
-  ${If} $InstanceCount > 0
+  ${NSD_GetState} $DesktopCheck $DesktopEnabled
+  ${NSD_GetState} $SourceOnlyRadio $0
+  ${If} $0 == ${BST_CHECKED}
+    StrCpy $Mode "source"
+  ${ElseIf} $InstanceCount > 0
     ${NSD_CB_GetSelectionIndex} $InstanceList $0
     ReadINIStr $SelectedId "$PLUGINSDIR\instances.ini" "instances" "$0"
     ${NSD_GetState} $UpgradeRadio $0
@@ -199,70 +260,127 @@ Function ActionLeave
       StrCpy $Mode "second"
     ${ElseIf} $2 == ${BST_CHECKED}
       StrCpy $Mode "uninstall"
-      MessageBox MB_YESNO|MB_ICONQUESTION "Uninstall the selected copy? Saved games, the Source Code folder, modified files and unrelated files will remain." IDYES +2
-      Abort
     ${Else}
-      MessageBox MB_OK|MB_ICONINFORMATION "Choose upgrade, a second copy, or uninstall."
+      MessageBox MB_OK|MB_ICONINFORMATION "Choose an action before continuing."
       Abort
     ${EndIf}
-    Call ConfigureAction
+  ${Else}
+    StrCpy $Mode "install"
   ${EndIf}
+  Call ConfigureAction
 FunctionEnd
 
 Function DirectoryPre
   ${If} $Mode == "upgrade"
   ${OrIf} $Mode == "uninstall"
+  ${OrIf} $Mode == "source"
     Abort
   ${EndIf}
 FunctionEnd
 
 Function DirectoryLeave
-  ; Full destination/ownership validation is repeated in the worker before writes.
   ${If} $INSTDIR == ""
     Abort
   ${EndIf}
 FunctionEnd
 
-Section "Dino Story Garden"
-  ${If} $Mode == "uninstall"
-    IfFileExists "$INSTDIR\Uninstall.exe" 0 uninstall_missing
-    DetailPrint "Uninstalling the explicitly selected copy: $INSTDIR"
-    ExecWait '"$INSTDIR\Uninstall.exe" /S /INSTANCE=$InstanceId /RESULT="$ResultPath" _?=$INSTDIR' $0
-    ${If} $0 != 0
-      MessageBox MB_OK|MB_ICONSTOP "The selected uninstaller did not finish. Its files were left in place where possible." /SD IDOK
-      SetErrorLevel 1
-      Abort
-    ${EndIf}
-    Delete "$INSTDIR\Uninstall.exe"
-    RMDir "$INSTDIR"
-    Goto done
-    uninstall_missing:
-    MessageBox MB_OK|MB_ICONSTOP "The selected copy's uninstaller is missing. Nothing was removed." /SD IDOK
-    SetErrorLevel 1
+Function SourcePage
+  ${If} $SourceEnabled != 1
     Abort
   ${EndIf}
-  SetOutPath "$PLUGINSDIR\payload"
-  File /r "${PAYLOAD_DIR}\*"
-  WriteUninstaller "$PLUGINSDIR\payload\Uninstall.exe"
-  SetOutPath "$PLUGINSDIR\source"
-  ${If} $SourceEnabled == "1"
-    File /r "${SOURCE_DIR}\*"
+  !insertmacro MUI_HEADER_TEXT "Choose a new source folder" "Complete Windows, Android and shared source requires ${SOURCE_MIB} MiB."
+  nsDialogs::Create 1018
+  Pop $0
+  ${NSD_CreateLabel} 0 3u 100% 39u "Choose a parent folder with Browse or type a new folder name. Setup preserves existing source folders and will refuse to overwrite them."
+  Pop $0
+  ${NSD_CreateDirRequest} 0 48u 77% 15u "$SourceTarget"
+  Pop $SourceEdit
+  ${NSD_CreateBrowseButton} 79% 47u 21% 17u "Browse..."
+  Pop $Browse
+  ${NSD_OnClick} $Browse BrowseSource
+  ${NSD_CreateLabel} 0 81u 100% 34u "Source stays separate from the installed game. You keep this folder if you uninstall."
+  Pop $0
+  nsDialogs::Show
+FunctionEnd
+
+Function BrowseSource
+  Pop $0
+  nsDialogs::SelectFolderDialog "Choose a parent for the new source folder" "D:\"
+  Pop $0
+  ${If} $0 != error
+    ${NSD_SetText} $SourceEdit "$0\Dino Story Garden Source v${RELEASE_VERSION}"
   ${EndIf}
-  StrCpy $0 "Install"
+FunctionEnd
+
+Function SourceLeave
+  ${NSD_GetText} $SourceEdit $SourceTarget
+  ${If} $SourceTarget == ""
+    Abort
+  ${EndIf}
+  IfFileExists "$SourceTarget" 0 +3
+    MessageBox MB_OK|MB_ICONINFORMATION "Choose a new folder. This destination already exists."
+    Abort
+FunctionEnd
+
+Function ReviewPage
+  !insertmacro MUI_HEADER_TEXT "Review before continuing" "Check the selected copy and folders. Cancel to leave them unchanged."
+  nsDialogs::Create 1018
+  Pop $Review
+  GetDlgItem $0 $HWNDPARENT 1
+  SendMessage $0 ${WM_SETTEXT} 0 "STR:Confirm"
+  StrCpy $ConfirmText "Dino Story Garden ${RELEASE_VERSION} | $Mode"
   ${If} $Mode == "upgrade"
-    StrCpy $0 "Upgrade"
+  ${OrIf} $Mode == "uninstall"
+    StrCpy $ConfirmText "$ConfirmText$\r$\nSelected version $InstanceVersion | $InstanceId"
   ${EndIf}
-  DetailPrint "$0 -> $INSTDIR"
-  nsExec::ExecToStack '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$PLUGINSDIR\worker.ps1" -Action $0 -TargetPath "$INSTDIR" -InstanceId "$InstanceId" -PayloadPath "$PLUGINSDIR\payload" -SourcePath "$PLUGINSDIR\source" -IncludeSource "$SourceEnabled" -ReleaseVersion "${RELEASE_VERSION}" -SourceCommit "${SOURCE_COMMIT}" -ResultPath "$ResultPath"'
+  ${If} $Mode != "source"
+    StrCpy $ConfirmText "$ConfirmText$\r$\n$INSTDIR"
+  ${EndIf}
+  ${If} $SourceEnabled == 1
+    StrCpy $ConfirmText "$ConfirmText$\r$\n$\r$\nSource (${SOURCE_MIB} MiB)$\r$\n$SourceTarget"
+  ${EndIf}
+  ${If} $DesktopEnabled == 1
+    StrCpy $ConfirmText "$ConfirmText$\r$\n$\r$\nAdd desktop shortcut."
+  ${EndIf}
+  ${NSD_CreateLabel} 0 0 100% 136u "$ConfirmText"
+  Pop $0
+  nsDialogs::Show
+FunctionEnd
+
+; Unicode sidecar avoids command-line length limits and interpolation of user paths.
+!macro RunWorker ACTION
+  FileOpen $3 "$PLUGINSDIR\choices.txt" w
+  FileWriteUTF16LE /BOM $3 "${ACTION}$\r$\n$INSTDIR$\r$\n$InstanceId$\r$\n$SourceEnabled$\r$\n$SourceTarget$\r$\n$DesktopEnabled$\r$\n$ResultPath$\r$\n${RELEASE_VERSION}$\r$\n${SOURCE_COMMIT}$\r$\n"
+  FileClose $3
+  nsExec::ExecToStack '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$PLUGINSDIR\worker.ps1"'
   Pop $0
   Pop $1
   DetailPrint "$1"
   ${If} $0 != 0
-    MessageBox MB_OK|MB_ICONSTOP "Setup could not complete safely:$\r$\n$1" /SD IDOK
+    MessageBox MB_OK|MB_ICONSTOP "The requested action stopped.$\r$\n$1" /SD IDOK
     SetErrorLevel 1
     Abort
   ${EndIf}
-  done:
+!macroend
+
+Section "Dino Story Garden"
+  SetOutPath "$PLUGINSDIR"
+  File /oname=package.json "${INVENTORY_FILE}"
+  ${If} $Mode != "uninstall"
+    ${If} $Mode != "source"
+      DetailPrint "Preparing game files ($INSTDIR)"
+      SetOutPath "$PLUGINSDIR\payload"
+      File /r "${PAYLOAD_DIR}\*"
+      WriteUninstaller "$PLUGINSDIR\payload\Uninstall.exe"
+    ${EndIf}
+    ${If} $SourceEnabled == 1
+      DetailPrint "Preparing source ($SourceTarget)"
+      SetOutPath "$PLUGINSDIR\source"
+      File /r "${SOURCE_DIR}\*"
+    ${EndIf}
+  ${EndIf}
+  DetailPrint "Verifying files, storage and ownership..."
+  !insertmacro RunWorker "$Mode"
 SectionEnd
 
 Function un.onInit
@@ -294,13 +412,7 @@ FunctionEnd
 Section "Uninstall"
   SetOutPath "$PLUGINSDIR"
   File /oname=worker.ps1 "${WORKER_FILE}"
-  nsExec::ExecToStack '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$PLUGINSDIR\worker.ps1" -Action Uninstall -TargetPath "$INSTDIR" -InstanceId "$InstanceId" -ResultPath "$ResultPath"'
-  Pop $0
-  Pop $1
-  DetailPrint "$1"
-  ${If} $0 != 0
-    MessageBox MB_OK|MB_ICONSTOP "Uninstall stopped safely:$\r$\n$1" /SD IDOK
-    SetErrorLevel 1
-    Abort
-  ${EndIf}
+  StrCpy $DesktopEnabled 0
+  StrCpy $SourceEnabled 0
+  !insertmacro RunWorker "uninstall"
 SectionEnd

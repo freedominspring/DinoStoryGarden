@@ -2,25 +2,25 @@
   "schema_version": 1,
   "title": "Dino Story Garden future narration inventory",
   "locale": "en-US",
-  "generated_on": "2026-10-14",
+  "generated_on": "2026-12-30",
   "status": "No narration recordings generated or included; synthesized sound effects are present",
   "scope": "Actual implemented runtime strings, all visible literal HTML text fragments, accessibility labels, canvas words, counters, and decorative text glyphs. Unused content.strings proposals are not imported.",
   "text_policy": "Runtime strings preserve exact text, punctuation, case, and spaces. Literal HTML text-node whitespace is collapsed as in browser layout. Decorative glyphs are inventoried for completeness; production should choose their spoken meaning or use the associated control label.",
   "current_hooks": {
     "level_phrases": "level.<1..36>.phrase on level entry, completion, and Again",
     "story_pages": "chapter.<chapter-id>.story.page.<0..2> on page entry, including previous/next navigation",
-    "reward_species": "reward.species.<trex|triceratops|stegosaurus|brontosaurus> when the dancing reward appears; VoiceStudio recordings deferred",
+    "reward_species": "reward.species.<species-id> when the dancing reward appears; VoiceStudio recordings deferred",
     "other_entries": "Inventory only. Recording these does not wire playback into the current game. Add deliberate on-demand or state-entry playback later.",
     "map": "audio-map.js: window.DINO_AUDIO_MAP[id] = local relative file path",
     "current_sound_behavior": "Narration hooks obey the existing sound toggle and replace any currently playing voice clip."
   },
   "counts": {
-    "entries": 613,
+    "entries": 729,
     "chapters": 6,
     "levels": 36,
     "story_pages": 18,
-    "existing_narration_hooks": 58,
-    "html_fragments_or_attributes": 102
+    "existing_narration_hooks": 62,
+    "html_fragments_or_attributes": 111
   },
   "sources": [
     {
@@ -29,11 +29,23 @@
     },
     {
       "file": "game.js",
-      "sha256": "c9a2d75f6feefebf17d7f706683ef51488fa0bf6e038fd46eb91f28798988c3d"
+      "sha256": "bbd608134106941e69cf3387cc3f3068db37c410a837413df9e7207dd39ea925"
     },
     {
       "file": "index.html",
-      "sha256": "9f644a57f3ba0333dec8dca201ea4fd16248fef48ce81ef553e6451b5b7435e5"
+      "sha256": "9a5fac87858ec611d3de47bf1155fe6dab9bd5f1023aff1b3e378a9dcac1e944"
+    },
+    {
+      "file": "celebration.js",
+      "sha256": "e719f6d56dc893ae7928f912e61e7453e2da0a4484adf3c6eec95aeedd5d54d5"
+    },
+    {
+      "file": "controller.js",
+      "sha256": "3c1d0984aab383084ab435d447f91e5b8129ce6386347e0aabd703f9c0716bed"
+    },
+    {
+      "file": "picnic.js",
+      "sha256": "ea387535af527ab6eafe4927f7ee2b571a8e1f199eba3bb3e90f817a1e01a2d0"
     }
   ],
   "entries": [
@@ -3450,6 +3462,94 @@
       "aliases": []
     },
     {
+      "id": "reward.species.parasaurolophus",
+      "text": "It’s a parasaurolophus!",
+      "type": "reward_species",
+      "context": "Reward dinosaur appears; future VoiceStudio local recording",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "existing_narration_hook",
+      "runtime_id": true,
+      "aliases": []
+    },
+    {
+      "id": "reward.label.parasaurolophus",
+      "text": "Parasaurolophus",
+      "type": "reward_species_label",
+      "context": "Dancing dinosaur name on screen",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": true,
+      "aliases": []
+    },
+    {
+      "id": "reward.species.ankylosaurus",
+      "text": "It’s an ankylosaurus!",
+      "type": "reward_species",
+      "context": "Reward dinosaur appears; future VoiceStudio local recording",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "existing_narration_hook",
+      "runtime_id": true,
+      "aliases": []
+    },
+    {
+      "id": "reward.label.ankylosaurus",
+      "text": "Ankylosaurus",
+      "type": "reward_species_label",
+      "context": "Dancing dinosaur name on screen",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": true,
+      "aliases": []
+    },
+    {
+      "id": "reward.species.spinosaurus",
+      "text": "It’s a spinosaurus!",
+      "type": "reward_species",
+      "context": "Reward dinosaur appears; future VoiceStudio local recording",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "existing_narration_hook",
+      "runtime_id": true,
+      "aliases": []
+    },
+    {
+      "id": "reward.label.spinosaurus",
+      "text": "Spinosaurus",
+      "type": "reward_species_label",
+      "context": "Dancing dinosaur name on screen",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": true,
+      "aliases": []
+    },
+    {
+      "id": "reward.species.velociraptor",
+      "text": "It’s a velociraptor!",
+      "type": "reward_species",
+      "context": "Reward dinosaur appears; future VoiceStudio local recording",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "existing_narration_hook",
+      "runtime_id": true,
+      "aliases": []
+    },
+    {
+      "id": "reward.label.velociraptor",
+      "text": "Velociraptor",
+      "type": "reward_species_label",
+      "context": "Dancing dinosaur name on screen",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": true,
+      "aliases": []
+    },
+    {
       "id": "UI.continue.0",
       "text": "Tap, click, or press Space",
       "type": "counter",
@@ -5702,6 +5802,28 @@
       "aliases": []
     },
     {
+      "id": "UI.recovered",
+      "text": "The last good garden save was restored.",
+      "type": "save",
+      "context": "Recovered from the backup slot",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "UI.damaged",
+      "text": "This save needs help. Play is temporary until a grown-up restores or resets progress.",
+      "type": "save",
+      "context": "Preserve corrupted data",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
       "id": "UI.accessibility.sound.on",
       "text": "Turn sound on",
       "type": "accessibility",
@@ -5988,7 +6110,7 @@
     },
     {
       "id": "UI.static.safariButton.small1.text1",
-      "text": "NEW · TWO PLAYER · 3D",
+      "text": "3D · ONE OR TWO PLAYERS",
       "type": "static_ui",
       "context": "index.html safariButton.small1 text 1",
       "status": "pending",
@@ -6056,20 +6178,9 @@
     },
     {
       "id": "UI.static.home.div1.p1.text1",
-      "text": "A tiny tap.",
+      "text": "Choose an adventure",
       "type": "static_ui",
       "context": "index.html home.div1.p1 text 1",
-      "status": "pending",
-      "audio_file": null,
-      "playback": "inventory_only",
-      "runtime_id": false,
-      "aliases": []
-    },
-    {
-      "id": "UI.static.home.div1.p1.text2",
-      "text": "A wonderful adventure.",
-      "type": "static_ui",
-      "context": "index.html home.div1.p1 text 2",
       "status": "pending",
       "audio_file": null,
       "playback": "inventory_only",
@@ -6086,6 +6197,41 @@
       "playback": "inventory_only",
       "runtime_id": false,
       "aliases": []
+    },
+    {
+      "id": "UI.static.picnicButton.span2.text1",
+      "text": "Dino Picnic",
+      "type": "static_ui",
+      "context": "index.html picnicButton.span2 text 1",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "UI.static.picnicButton.span2.small1.text1",
+      "text": "Feed the dinosaurs",
+      "type": "static_ui",
+      "context": "index.html picnicButton.span2.small1 text 1",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "UI.static.picnicButton.span3.text1",
+      "text": "▶",
+      "type": "decorative_symbol",
+      "context": "index.html picnicButton.span3 text 1",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": [
+        "UI.static.resumeButton.span1.text1"
+      ]
     },
     {
       "id": "UI.static.shelfButton.text1",
@@ -6380,17 +6526,6 @@
       "aliases": []
     },
     {
-      "id": "UI.static.resumeButton.span1.text1",
-      "text": "▶",
-      "type": "decorative_symbol",
-      "context": "index.html resumeButton.span1 text 1",
-      "status": "pending",
-      "audio_file": null,
-      "playback": "inventory_only",
-      "runtime_id": false,
-      "aliases": []
-    },
-    {
       "id": "UI.static.pauseSettings.text1",
       "text": "Grown-up settings",
       "type": "static_ui",
@@ -6425,7 +6560,7 @@
     },
     {
       "id": "UI.static.settingsPanel.label1.span1.strong1.text1",
-      "text": "Play style",
+      "text": "Effect volume",
       "type": "static_ui",
       "context": "index.html settingsPanel.label1.span1.strong1 text 1",
       "status": "pending",
@@ -6435,10 +6570,87 @@
       "aliases": []
     },
     {
-      "id": "UI.static.settingsPanel.label1.span1.small1.text1",
+      "id": "UI.static.effectVolume.option1.text1",
+      "text": "Quiet",
+      "type": "static_ui",
+      "context": "index.html effectVolume.option1 text 1",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "UI.static.effectVolume.option2.text1",
+      "text": "Medium",
+      "type": "static_ui",
+      "context": "index.html effectVolume.option2 text 1",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "UI.static.effectVolume.option3.text1",
+      "text": "Bright",
+      "type": "static_ui",
+      "context": "index.html effectVolume.option3 text 1",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "UI.static.settingsPanel.label2.span1.strong1.text1",
+      "text": "Keyboard",
+      "type": "static_ui",
+      "context": "index.html settingsPanel.label2.span1.strong1 text 1",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "UI.static.bindingSelect.option1.text1",
+      "text": "Arrows + Space",
+      "type": "static_ui",
+      "context": "index.html bindingSelect.option1 text 1",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "UI.static.bindingSelect.option2.text1",
+      "text": "A / D + F",
+      "type": "static_ui",
+      "context": "index.html bindingSelect.option2 text 1",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "UI.static.settingsPanel.label3.span1.strong1.text1",
+      "text": "Play style",
+      "type": "static_ui",
+      "context": "index.html settingsPanel.label3.span1.strong1 text 1",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "UI.static.settingsPanel.label3.span1.small1.text1",
       "text": "Gentle keeps successful hits after a miss.",
       "type": "static_ui",
-      "context": "index.html settingsPanel.label1.span1.small1 text 1",
+      "context": "index.html settingsPanel.label3.span1.small1 text 1",
       "status": "pending",
       "audio_file": null,
       "playback": "inventory_only",
@@ -6468,10 +6680,10 @@
       "aliases": []
     },
     {
-      "id": "UI.static.settingsPanel.label2.span1.strong1.text1",
+      "id": "UI.static.settingsPanel.label4.span1.strong1.text1",
       "text": "Turning speed",
       "type": "static_ui",
-      "context": "index.html settingsPanel.label2.span1.strong1 text 1",
+      "context": "index.html settingsPanel.label4.span1.strong1 text 1",
       "status": "pending",
       "audio_file": null,
       "playback": "inventory_only",
@@ -6479,10 +6691,10 @@
       "aliases": []
     },
     {
-      "id": "UI.static.settingsPanel.label2.span1.small1.text1",
+      "id": "UI.static.settingsPanel.label4.span1.small1.text1",
       "text": "Slow gives more time to find a gap.",
       "type": "static_ui",
-      "context": "index.html settingsPanel.label2.span1.small1 text 1",
+      "context": "index.html settingsPanel.label4.span1.small1 text 1",
       "status": "pending",
       "audio_file": null,
       "playback": "inventory_only",
@@ -6523,10 +6735,10 @@
       "aliases": []
     },
     {
-      "id": "UI.static.settingsPanel.label3.span1.strong1.text1",
+      "id": "UI.static.settingsPanel.label5.span1.strong1.text1",
       "text": "Sound effects",
       "type": "static_ui",
-      "context": "index.html settingsPanel.label3.span1.strong1 text 1",
+      "context": "index.html settingsPanel.label5.span1.strong1 text 1",
       "status": "pending",
       "audio_file": null,
       "playback": "inventory_only",
@@ -6534,10 +6746,10 @@
       "aliases": []
     },
     {
-      "id": "UI.static.settingsPanel.label3.span1.small1.text1",
+      "id": "UI.static.settingsPanel.label5.span1.small1.text1",
       "text": "Soft pops, plucks, and celebrations.",
       "type": "static_ui",
-      "context": "index.html settingsPanel.label3.span1.small1 text 1",
+      "context": "index.html settingsPanel.label5.span1.small1 text 1",
       "status": "pending",
       "audio_file": null,
       "playback": "inventory_only",
@@ -6545,10 +6757,10 @@
       "aliases": []
     },
     {
-      "id": "UI.static.settingsPanel.label4.span1.strong1.text1",
+      "id": "UI.static.settingsPanel.label6.span1.strong1.text1",
       "text": "Reduced motion",
       "type": "static_ui",
-      "context": "index.html settingsPanel.label4.span1.strong1 text 1",
+      "context": "index.html settingsPanel.label6.span1.strong1 text 1",
       "status": "pending",
       "audio_file": null,
       "playback": "inventory_only",
@@ -6556,10 +6768,10 @@
       "aliases": []
     },
     {
-      "id": "UI.static.settingsPanel.label4.span1.small1.text1",
+      "id": "UI.static.settingsPanel.label6.span1.small1.text1",
       "text": "Less bounce and fewer particles.",
       "type": "static_ui",
-      "context": "index.html settingsPanel.label4.span1.small1 text 1",
+      "context": "index.html settingsPanel.label6.span1.small1 text 1",
       "status": "pending",
       "audio_file": null,
       "playback": "inventory_only",
@@ -6810,6 +7022,1084 @@
       "playback": "inventory_only",
       "runtime_id": false,
       "aliases": []
+    },
+    {
+      "id": "picnic.name",
+      "text": "Dino Picnic",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.hint",
+      "text": "Tap a dinosaur or hold to feed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.pad",
+      "text": "Move with the stick • A or RT to feed • Menu to pause",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.keys",
+      "text": "← → Move  •  Space to feed  •  P to pause",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.letters",
+      "text": "A / D Move • F to feed • P to pause",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.pause",
+      "text": "Pause picnic",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.paused",
+      "text": "Picnic break",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.home",
+      "text": "Back to the garden",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.resume",
+      "text": "Keep playing",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.retry",
+      "text": "Try this round again",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.again",
+      "text": "Play again",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.next",
+      "text": "Next picnic",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.done",
+      "text": "Everyone is full!",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.waiting",
+      "text": "Your friends will wait.",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.endCount",
+      "text": "36 happy dinosaurs",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.field",
+      "text": "Move the cart and toss fruit to your dinosaur friends.",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.0.wave",
+      "text": "Round 1 of 4",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.0.fruit",
+      "text": "Apples",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.0.name",
+      "text": "Apple",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.0.prompt",
+      "text": "One red apple. Can you say “apple”?",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.0.cheer",
+      "text": "Apples for everyone!",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.0.fed.0",
+      "text": "0 of 6 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.0.fed.1",
+      "text": "1 of 6 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.0.fed.2",
+      "text": "2 of 6 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.0.fed.3",
+      "text": "3 of 6 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.0.fed.4",
+      "text": "4 of 6 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.0.fed.5",
+      "text": "5 of 6 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.0.fed.6",
+      "text": "6 of 6 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.1.wave",
+      "text": "Round 2 of 4",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.1.fruit",
+      "text": "Oranges",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.1.name",
+      "text": "Orange",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.1.prompt",
+      "text": "Round and orange. Can you say “more”?",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.1.cheer",
+      "text": "Oranges for everyone!",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.1.fed.0",
+      "text": "0 of 8 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.1.fed.1",
+      "text": "1 of 8 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.1.fed.2",
+      "text": "2 of 8 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.1.fed.3",
+      "text": "3 of 8 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.1.fed.4",
+      "text": "4 of 8 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.1.fed.5",
+      "text": "5 of 8 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.1.fed.6",
+      "text": "6 of 8 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.1.fed.7",
+      "text": "7 of 8 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.1.fed.8",
+      "text": "8 of 8 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.2.wave",
+      "text": "Round 3 of 4",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.2.fruit",
+      "text": "Pears",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.2.name",
+      "text": "Pear",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.2.prompt",
+      "text": "A green pear. Who else is hungry?",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.2.cheer",
+      "text": "Pears for everyone!",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.2.fed.0",
+      "text": "0 of 10 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.2.fed.1",
+      "text": "1 of 10 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.2.fed.2",
+      "text": "2 of 10 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.2.fed.3",
+      "text": "3 of 10 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.2.fed.4",
+      "text": "4 of 10 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.2.fed.5",
+      "text": "5 of 10 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.2.fed.6",
+      "text": "6 of 10 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.2.fed.7",
+      "text": "7 of 10 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.2.fed.8",
+      "text": "8 of 10 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.2.fed.9",
+      "text": "9 of 10 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.2.fed.10",
+      "text": "10 of 10 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.3.wave",
+      "text": "Round 4 of 4",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.3.fruit",
+      "text": "Blueberries",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.3.name",
+      "text": "Blueberry",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.3.prompt",
+      "text": "Full tummies! What fruit did we share?",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.3.cheer",
+      "text": "Blueberries for everyone!",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.3.fed.0",
+      "text": "0 of 12 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.3.fed.1",
+      "text": "1 of 12 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.3.fed.2",
+      "text": "2 of 12 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.3.fed.3",
+      "text": "3 of 12 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.3.fed.4",
+      "text": "4 of 12 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.3.fed.5",
+      "text": "5 of 12 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.3.fed.6",
+      "text": "6 of 12 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.3.fed.7",
+      "text": "7 of 12 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.3.fed.8",
+      "text": "8 of 12 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.3.fed.9",
+      "text": "9 of 12 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.3.fed.10",
+      "text": "10 of 12 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.3.fed.11",
+      "text": "11 of 12 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.3.fed.12",
+      "text": "12 of 12 fed",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.count.1",
+      "text": "1",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.count.2",
+      "text": "2",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.count.3",
+      "text": "3",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.count.4",
+      "text": "4",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.count.5",
+      "text": "5",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.count.6",
+      "text": "6",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.count.7",
+      "text": "7",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.count.8",
+      "text": "8",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.count.9",
+      "text": "9",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.count.10",
+      "text": "10",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.count.11",
+      "text": "11",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "picnic.count.12",
+      "text": "12",
+      "type": "picnic",
+      "context": "Dino Picnic interface and wave rewards",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "UI.touch.show",
+      "text": "Show Touch Controls",
+      "type": "controller",
+      "context": "Controller options and touch overlay",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "UI.touch.hide",
+      "text": "Hide Touch Controls",
+      "type": "controller",
+      "context": "Controller options and touch overlay",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "UI.pad.sensitivity",
+      "text": "Stick sensitivity",
+      "type": "controller",
+      "context": "Controller options and touch overlay",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "UI.pad.deadZone",
+      "text": "Stick dead zone",
+      "type": "controller",
+      "context": "Controller options and touch overlay",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "UI.pad.gentle",
+      "text": "Gentle",
+      "type": "controller",
+      "context": "Controller options and touch overlay",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "UI.pad.normal",
+      "text": "Normal",
+      "type": "controller",
+      "context": "Controller options and touch overlay",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "UI.pad.fast",
+      "text": "Fast",
+      "type": "controller",
+      "context": "Controller options and touch overlay",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "UI.pad.small",
+      "text": "Small",
+      "type": "controller",
+      "context": "Controller options and touch overlay",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "UI.pad.medium",
+      "text": "Medium",
+      "type": "controller",
+      "context": "Controller options and touch overlay",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
+    },
+    {
+      "id": "UI.pad.large",
+      "text": "Large",
+      "type": "controller",
+      "context": "Controller options and touch overlay",
+      "status": "pending",
+      "audio_file": null,
+      "playback": "inventory_only",
+      "runtime_id": false,
+      "aliases": []
     }
   ],
   "html_coverage": [
@@ -6886,7 +8176,7 @@
     {
       "source": "index.html safariButton.small1 text 1",
       "id": "UI.static.safariButton.small1.text1",
-      "text": "NEW · TWO PLAYER · 3D"
+      "text": "3D · ONE OR TWO PLAYERS"
     },
     {
       "source": "index.html safariButton text 1",
@@ -6916,17 +8206,27 @@
     {
       "source": "index.html home.div1.p1 text 1",
       "id": "UI.static.home.div1.p1.text1",
-      "text": "A tiny tap."
-    },
-    {
-      "source": "index.html home.div1.p1 text 2",
-      "id": "UI.static.home.div1.p1.text2",
-      "text": "A wonderful adventure."
+      "text": "Choose an adventure"
     },
     {
       "source": "index.html playButton text 1",
       "id": "UI.static.playButton.text1",
       "text": "Let’s play"
+    },
+    {
+      "source": "index.html picnicButton.span2 text 1",
+      "id": "UI.static.picnicButton.span2.text1",
+      "text": "Dino Picnic"
+    },
+    {
+      "source": "index.html picnicButton.span2.small1 text 1",
+      "id": "UI.static.picnicButton.span2.small1.text1",
+      "text": "Feed the dinosaurs"
+    },
+    {
+      "source": "index.html picnicButton.span3 text 1",
+      "id": "UI.static.picnicButton.span3.text1",
+      "text": "▶"
     },
     {
       "source": "index.html shelfButton text 1",
@@ -7100,7 +8400,7 @@
     },
     {
       "source": "index.html resumeButton.span1 text 1",
-      "id": "UI.static.resumeButton.span1.text1",
+      "id": "UI.static.picnicButton.span3.text1",
       "text": "▶"
     },
     {
@@ -7126,11 +8426,46 @@
     {
       "source": "index.html settingsPanel.label1.span1.strong1 text 1",
       "id": "UI.static.settingsPanel.label1.span1.strong1.text1",
+      "text": "Effect volume"
+    },
+    {
+      "source": "index.html effectVolume.option1 text 1",
+      "id": "UI.static.effectVolume.option1.text1",
+      "text": "Quiet"
+    },
+    {
+      "source": "index.html effectVolume.option2 text 1",
+      "id": "UI.static.effectVolume.option2.text1",
+      "text": "Medium"
+    },
+    {
+      "source": "index.html effectVolume.option3 text 1",
+      "id": "UI.static.effectVolume.option3.text1",
+      "text": "Bright"
+    },
+    {
+      "source": "index.html settingsPanel.label2.span1.strong1 text 1",
+      "id": "UI.static.settingsPanel.label2.span1.strong1.text1",
+      "text": "Keyboard"
+    },
+    {
+      "source": "index.html bindingSelect.option1 text 1",
+      "id": "UI.static.bindingSelect.option1.text1",
+      "text": "Arrows + Space"
+    },
+    {
+      "source": "index.html bindingSelect.option2 text 1",
+      "id": "UI.static.bindingSelect.option2.text1",
+      "text": "A / D + F"
+    },
+    {
+      "source": "index.html settingsPanel.label3.span1.strong1 text 1",
+      "id": "UI.static.settingsPanel.label3.span1.strong1.text1",
       "text": "Play style"
     },
     {
-      "source": "index.html settingsPanel.label1.span1.small1 text 1",
-      "id": "UI.static.settingsPanel.label1.span1.small1.text1",
+      "source": "index.html settingsPanel.label3.span1.small1 text 1",
+      "id": "UI.static.settingsPanel.label3.span1.small1.text1",
       "text": "Gentle keeps successful hits after a miss."
     },
     {
@@ -7144,13 +8479,13 @@
       "text": "Classic"
     },
     {
-      "source": "index.html settingsPanel.label2.span1.strong1 text 1",
-      "id": "UI.static.settingsPanel.label2.span1.strong1.text1",
+      "source": "index.html settingsPanel.label4.span1.strong1 text 1",
+      "id": "UI.static.settingsPanel.label4.span1.strong1.text1",
       "text": "Turning speed"
     },
     {
-      "source": "index.html settingsPanel.label2.span1.small1 text 1",
-      "id": "UI.static.settingsPanel.label2.span1.small1.text1",
+      "source": "index.html settingsPanel.label4.span1.small1 text 1",
+      "id": "UI.static.settingsPanel.label4.span1.small1.text1",
       "text": "Slow gives more time to find a gap."
     },
     {
@@ -7169,23 +8504,23 @@
       "text": "Lively"
     },
     {
-      "source": "index.html settingsPanel.label3.span1.strong1 text 1",
-      "id": "UI.static.settingsPanel.label3.span1.strong1.text1",
+      "source": "index.html settingsPanel.label5.span1.strong1 text 1",
+      "id": "UI.static.settingsPanel.label5.span1.strong1.text1",
       "text": "Sound effects"
     },
     {
-      "source": "index.html settingsPanel.label3.span1.small1 text 1",
-      "id": "UI.static.settingsPanel.label3.span1.small1.text1",
+      "source": "index.html settingsPanel.label5.span1.small1 text 1",
+      "id": "UI.static.settingsPanel.label5.span1.small1.text1",
       "text": "Soft pops, plucks, and celebrations."
     },
     {
-      "source": "index.html settingsPanel.label4.span1.strong1 text 1",
-      "id": "UI.static.settingsPanel.label4.span1.strong1.text1",
+      "source": "index.html settingsPanel.label6.span1.strong1 text 1",
+      "id": "UI.static.settingsPanel.label6.span1.strong1.text1",
       "text": "Reduced motion"
     },
     {
-      "source": "index.html settingsPanel.label4.span1.small1 text 1",
-      "id": "UI.static.settingsPanel.label4.span1.small1.text1",
+      "source": "index.html settingsPanel.label6.span1.small1 text 1",
+      "id": "UI.static.settingsPanel.label6.span1.small1.text1",
       "text": "Less bounce and fewer particles."
     },
     {

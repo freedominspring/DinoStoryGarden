@@ -4,11 +4,14 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.hardware.input.InputManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.DisplayCutout;
 import android.view.WindowInsets;
@@ -28,11 +31,12 @@ import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 
-/** Offline, permission-free Android host for the packaged tapping game. */
+/** Offline, permission-free Android host for the Garden and Picnic modes. */
 public final class MainActivity extends Activity {
     private static final String HOME = "https://appassets.androidplatform.net/assets/game/index.html?android=1";
     private final Handler handler = new Handler(Looper.getMainLooper());
     private WebView web;
+    private GardenGamepads pads;
     private boolean foreground;
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -44,6 +48,7 @@ public final class MainActivity extends Activity {
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER;
         }
         web = new WebView(this);
+        pads = new GardenGamepads(web, getSystemService(InputManager.class), handler);
         web.setBackgroundColor(Color.rgb(237, 241, 215));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
@@ -52,7 +57,9 @@ public final class MainActivity extends Activity {
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
-        settings.setMediaPlaybackRequiresUserGesture(true);
+        // Gamepad input arrives through evaluateJavascript, which is not a
+        // DOM gesture. DinoSound still waits for a deliberate player action.
+        settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setBlockNetworkLoads(true);
@@ -124,6 +131,14 @@ public final class MainActivity extends Activity {
         immersive();
     }
 
+    @Override public boolean dispatchKeyEvent(KeyEvent event) {
+        return (pads != null && pads.key(event)) || super.dispatchKeyEvent(event);
+    }
+
+    @Override public boolean dispatchGenericMotionEvent(MotionEvent event) {
+        return (pads != null && pads.motion(event)) || super.dispatchGenericMotionEvent(event);
+    }
+
     private boolean isPackagedUrl(Uri uri) {
         return "https".equals(uri.getScheme()) && "appassets.androidplatform.net".equals(uri.getHost())
                 && uri.getPath() != null && uri.getPath().startsWith("/assets/game/");
@@ -139,6 +154,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onPause() {
         foreground = false;
+        if (pads != null) pads.suspend();
         pauseGameAndEngine();
         super.onPause();
     }
@@ -156,6 +172,8 @@ public final class MainActivity extends Activity {
     }
 
     private void wakeGame() {
+        // Re-send the snapshot after navigation, reconnect and lifecycle wake.
+        if (foreground && pads != null) pads.resume();
         if (web != null) web.evaluateJavascript(
                 "(()=>{if(window.DINO_ANDROID&&window.DINO_ANDROID.wake){window.DINO_ANDROID.wake();}return true;})()", null);
     }
@@ -185,6 +203,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus && pads != null) pads.suspend();
         if (hasFocus) {
             // Focus can return after Activity.onResume while a renderer was
             // still suspended. Wake its timers once it is visibly foreground.
@@ -194,6 +213,7 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        if (pads != null) { pads.destroy(); pads = null; }
         handler.removeCallbacksAndMessages(null);
         if (web != null) { web.stopLoading(); web.destroy(); web = null; }
         super.onDestroy();

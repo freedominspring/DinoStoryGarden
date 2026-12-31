@@ -50,7 +50,7 @@ function passed(name, details) { checks.push({ name, status: 'pass', details });
     }));
     return { levels:DINO_CONTENT.levels.length, chapters:DINO_CONTENT.chapters.length, images:__DINO_TEST.getState().images, decoded };
   });
-  assert.equal(startup.levels,36); assert.equal(startup.chapters,6); assert.equal(startup.images.length,5);
+  assert.equal(startup.levels,36); assert.equal(startup.chapters,6); assert.equal(startup.images.length,6);
   assert(startup.decoded.every(i=>i.width>0&&i.height>0));
   passed('Offline startup and all five image assets decode', JSON.stringify(startup));
 

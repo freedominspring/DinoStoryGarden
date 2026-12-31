@@ -1,0 +1,223 @@
+/* All dimensions are logical Garden pixels. The parent fits #game to the
+   current viewport and preserves a 16:9 rectangle. No extra page zoom. */
+#picnic {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: #bce8df;
+  overflow: hidden;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+  color: #1c5145;
+}
+#picnicField {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  display: block;
+  touch-action: none;
+  cursor: pointer;
+}
+#picnic :is(.picnic-name,.picnic-food,#picnicHint) {
+  pointer-events: none;
+}
+#picnic .picnic-name,
+#picnic .picnic-food,
+#picnicPause,
+#picnicFeed,
+#picnicHint {
+  position: absolute;
+  border: 3px solid #fffef4;
+  background: #fff9e9;
+  box-shadow: 0 5px 0 #2b625331,0 9px 17px #2947360c;
+}
+#picnic .picnic-name {
+  top: 16px;
+  left: 30px;
+  border-radius: 32px 32px 32px 8px;
+  padding: 9px 27px 11px;
+  display: grid;
+  background: #246855;
+  color: #fffcdd;
+}
+#picnic .picnic-name span {
+  font-size: 29px;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -.8px;
+}
+#picnicWave {
+  color: #ffe39b;
+  text-transform: uppercase;
+  font-weight: 900;
+  letter-spacing: 2px;
+  font-size: 16px;
+  padding-top: 2px;
+}
+#picnic .picnic-food {
+  display: flex;
+  align-items: center;
+  height: 87px;
+  gap: 6px;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 32px 0 10px;
+  border-radius: 46px;
+}
+#picnic .picnic-count {
+  min-width: 282px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  white-space: nowrap;
+  gap: 24px;
+}
+#picnicFruitName {
+  font-size: 29px;
+  letter-spacing: -.85px;
+}
+#picnicCount {
+  color: #42745d;
+  font-size: 23px;
+  font-weight: 800;
+}
+#picnicDots {
+  margin-top: 6px;
+  display: flex;
+  gap: 6px;
+}
+#picnicDots i {
+  height: 14px;
+  background: #eee9ca;
+  border: 2px solid #dedbbb;
+  border-radius: 7px;
+  flex: 1;
+}
+#picnicDots i.picnic-got {
+  background: #36a880;
+  border-color: #27835c;
+}
+#picnicPause {
+  display: flex;
+  right: 28px;
+  top: 16px;
+  border-radius: 50%;
+  justify-content: center;
+  align-items: center;
+  width: 80px;
+  height: 80px;
+  gap: 8px;
+}
+#picnicPause i {
+  background: #236451;
+  border-radius: 5px;
+  width: 10px;
+  height: 33px;
+}
+#picnicFeed,
+#picnicHint {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 10px;
+  padding: 9px 23px;
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1.1;
+  border-width: 2px;
+  border-radius: 30px;
+  white-space: nowrap;
+  background: #225946;
+  color: #fffddd;
+}
+#picnicFeed {
+  touch-action: none;
+  font-size: 24px;
+  min-height: 62px;
+  bottom: 6px;
+  padding: 9px 32px;
+  border-radius: 31px;
+  box-shadow: 0 4px 0 #164635;
+}
+#picnic #picnicFeed:active {
+  transform: translateX(-50%) translateY(3px) scale(.98);
+}
+#picnicCover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: #183b42a6;
+}
+#picnicCover section {
+  width: 645px;
+  border-radius: 50px;
+  border: 5px solid #fffef7;
+  box-shadow: 0 11px 0 #cfccaa,0 29px 62px #103f3b44;
+  background: #fff9e8;
+  padding: 34px 44px 22px;
+}
+#picnicDance {
+  pointer-events: none;
+  display: block;
+  margin: -24px auto 6px;
+}
+#picnicCaption {
+  color: #38765f;
+  font-size: 20px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+#picnicTitle {
+  margin: 8px -22px;
+  font-size: 46px;
+  line-height: 1.1;
+  letter-spacing: -1.9px;
+}
+#picnicPrompt {
+  font-size: 24px;
+  color: #45705c;
+  margin: 12px auto 22px;
+  line-height: 1.25;
+}
+#picnicCover button {
+  width: 100%;
+  min-height: 78px;
+  margin: 6px auto;
+  font-size: 27px;
+  font-weight: 800;
+  border-radius: 25px;
+}
+#picnicCover #picnicResume {
+  margin-bottom: 16px;
+  font-size: 31px;
+}
+#picnicHome {
+  background: transparent;
+  color: #2d674f;
+}
+#picnic button:focus-visible,
+#picnicCover button:focus {
+  outline: 5px solid #207488;
+  outline-offset: 4px;
+}
+#picnic button:hover { filter: brightness(1.04); }
+#picnic button:active { transform: translateY(3px) scale(.98); }
+.phone-layout #picnicPause {
+  width: 94px;
+  height: 94px;
+  right: 22px;
+  top: 8px;
+}
+.phone-layout #picnicCover button { min-height: 96px; }
+.phone-layout #picnicFeed {
+  min-height: 86px;
+  border-radius: 42px;
+  padding: 16px 40px;
+  font-size: 27px;
+}

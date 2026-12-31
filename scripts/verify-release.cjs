@@ -13,6 +13,14 @@ if(!windows.passed||windows.checks.length<23||windows.sha256.toLowerCase()!==set
 if(!android.pass||!android.preservedEntireSave||android.installedVersion!==stage.androidVersionCode||android.apkSha256.toLowerCase()!==apkHash)throw Error('Native result does not match the delivered APK or save/version checks.');
 const setupMetadata=read(setup+'.json');
 if(setupMetadata.sourceCommit!==stage.sourceCommit)throw Error('Setup source commit mismatch.');
-const verified={schema:1,status:'passed',sourceCommit:stage.sourceCommit,version:stage.version,windowsChecks:windows.checks.length,nativeChecks:13,physicalPhoneTested:false,visibleInstallerSelections:'Options, source checkbox and refusal without a choice inspected; remaining UI automation stopped via Escape. Functional actions tested through real EXE CLI.',artifacts:[{filename:config.windowsSetupFilename,sha256:setupHash},{filename:config.androidFilename,sha256:apkHash}],evidence:{windows:path.relative(root,windowsFile),android:path.relative(root,androidFile)}};
+const packages=read(path.join(root,'work/release-stage/packages.json'));
+if(packages.sourceCommit!==stage.sourceCommit)throw Error('Wrong archive stage');
+if(!android.native?.checks?.length||android.native.checks.some(c=>!c.pass))throw Error('Missing native test results');
+const artifacts=[config.windowsSetupFilename,config.androidFilename,config.windowsZipFilename,config.sourceZipFilename].map(filename=>{
+ const sha256=hash(path.join(root,'outputs',filename));
+ if(packages.entries[filename]?.sha256!==sha256)throw Error('Stale packaging receipt: '+filename);
+ return {filename,sha256};
+});
+const verified={schema:2,status:'passed',scope:'Automated EXE, package and emulator verification only',sourceCommit:stage.sourceCommit,version:stage.version,windowsChecks:windows.checks.length,nativeChecks:android.native.checks.length,artifacts};
 fs.writeFileSync(path.join(root,'work/release-stage/verification.json'),JSON.stringify(verified,null,2)+'\n');
 console.log(JSON.stringify(verified));

@@ -1,8 +1,14 @@
 {
   "name": "dino-story-garden",
   "private": true,
-  "version": "1.1.0",
+  "license": "MIT",
+  "author": "Joseph Leo Hickey III",
+  "version": "1.2.0",
   "scripts": {
+    "test": "node --test --test-concurrency=1 tests/core.test.cjs tests/controller.test.cjs tests/picnic.test.cjs tests/party.test.cjs",
+    "test:picnic-browser": "node tests/picnic-browser.cjs",
+    "test:controller": "node --test tests/controller.test.cjs",
+    "test:picnic": "node --test tests/picnic.test.cjs",
     "test:core": "node --test tests/core.test.cjs",
     "test:toddler": "node tests/toddler-input.cjs",
     "test:game": "node tests/game-integration.cjs",

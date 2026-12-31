@@ -53,10 +53,22 @@ dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
 
 // Track game media once in ../game. Build staging is disposable and Git-ignored.
 tasks.register('stageGameAssets', Sync) {
+    from(rootProject.file('../LICENSE')) { rename { 'LICENSE.txt' } }
     from(gameSource) {
         include '*.html', '*.css', '*.js', 'audio-manifest.json', 'release-info.json', 'SOURCE_RELEASE.json', 'ART_NOTES.md', 'assets/**'
     }
     into(rootProject.layout.projectDirectory.dir('../work/android-build/generated-assets/game'))
+    // A missing file should fail staging, not leave a blank screen on a phone.
+    // Sync is the only producer here. Never stage Windows launchers or Safari.
+    doLast {
+        def required = ['index.html', 'style.css', 'excitement.css', 'picnic.css',
+                        'content.js', 'core.js', 'sound.js', 'celebration.js', 'controller.js',
+                        'game.js', 'picnic.js', 'audio-map.js', 'audio-manifest.json',
+                        'assets/garden.png', 'assets/dinosaurs.png', 'assets/orbs.png',
+                        'assets/trex-party.png', 'assets/reward-dinosaurs.png', 'assets/picnic-dinosaurs.png']
+        def missing = required.findAll { new File(destinationDir, it).length() == 0 }
+        if (missing) throw new GradleException("Incomplete Android game stage. Missing ${missing}")
+    }
 }
 tasks.named('preBuild').configure { dependsOn 'stageGameAssets' }
 layout.buildDirectory.set(rootProject.layout.projectDirectory.dir('../work/android-build/project/app'))

@@ -11,3 +11,32 @@
 .phone-layout .stamp-home{right:38px;bottom:30px;min-height:96px;font-size:26px;padding:15px 23px}.phone-layout .stamp-home small{font-size:17px}.phone-layout .stamp-home .stamp-star{font-size:42px}
 .phone-layout .reward-panel{width:1110px;padding:17px 26px;max-height:688px}.phone-layout .reward-panel h2{font-size:41px;margin:8px 0}.phone-layout .reward-panel>p{font-size:22px;margin:4px 0 10px}.phone-layout .stamp-grid{max-height:419px;gap:7px}.phone-layout .stamp{min-height:63px;flex-direction:row}.phone-layout .stamp canvas{width:48px;height:48px}.phone-layout .stamp span{font-size:17px;max-width:100px}.phone-layout .stamp.locked{font-size:24px}.phone-layout .stamp.locked span{font-size:15px}.phone-layout .reward-panel>.primary{font-size:30px;min-height:96px;margin:10px 0 0}
 .android-app #fullButton{display:none}
+
+/* Home actions use the same 1280 x 720 logical stage as Garden and Picnic.
+   Maintain large targets after landscape phone scaling. */
+.home-copy, .phone-layout .home-copy {left:88px;top:56px;width:580px}
+.home-copy h1, .phone-layout .home-copy h1 {margin:14px 0 18px;font-size:82px;line-height:.96}
+.home-copy h1 span, .phone-layout .home-copy h1 span {font-size:70px}
+.home-description,.phone-layout .home-description {font-size:21px;font-weight:700;margin:0 0 15px}
+.adventure-list {display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+.adventure-list #playButton, .picnic-entry {min-width:416px;min-height:85px;border-radius:25px;font-size:30px;line-height:1.1;font-weight:900}
+.picnic-entry {display:flex;align-items:center;gap:18px;padding:7px 24px 7px 16px;text-align:left;background:#25675b;color:#fffbed;box-shadow:0 6px 0 #144c43,0 9px 18px #23473a26;transition:filter .13s,transform .13s}
+.picnic-entry:hover {filter:brightness(1.085)}
+.picnic-entry:active {transform:translateY(4px);box-shadow:0 2px 0 #144c43}
+.picnic-friend {display:block;width:76px;height:76px;background:url('assets/picnic-dinosaurs.png') 0 0/200% 200% no-repeat}
+.picnic-entry small {display:block;color:#c3f1d1;font-size:17px;letter-spacing:.35px;margin-top:3px}
+.picnic-entry .go-arrow {margin-left:auto;font-size:24px;color:#f5d66a}
+.home-secondary,.phone-layout .home-secondary {margin-top:18px;gap:16px}
+.home-secondary .text-button {font-size:20px}
+.home-note,.phone-layout .home-note {margin-top:5px;font-size:15px;letter-spacing:0}
+.home-bottom {left:88px}
+.phone-layout .home-copy {left:70px;top:32px}
+.phone-layout .home-copy h1 {font-size:91px}
+.phone-layout .home-copy h1 span {font-size:78px}
+.phone-layout .adventure-list #playButton,.phone-layout .picnic-entry {min-height:100px;min-width:490px;font-size:36px}
+.phone-layout .picnic-entry small {font-size:22px}
+.phone-layout .home-note {font-size:20px}
+.settings-panel {max-height:666px;overflow:auto;overscroll-behavior:contain;scroll-padding:12px}
+.settings-panel .setting-row {flex-shrink:0}
+body:not(.phone-layout) .settings-panel {padding:20px 30px;width:650px}
+body:not(.phone-layout) .settings-panel .setting-row {min-height:46px;padding:7px 0}

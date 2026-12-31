@@ -1,0 +1,16 @@
+{
+  "tool": "Built-in image_gen",
+  "generated": "2026-12-30",
+  "sprites": {
+    "path": "game/assets/picnic-dinosaurs.png",
+    "sha256": "b62545311a60988e5a71efee1801f881c2d6ef3dc64dbede626cd3c0153f68b0",
+    "prompt": "Game asset for Dino Story Garden, a toddler tap game. A single square transparent PNG SPRITE SHEET in a precise 2x2 grid of FOUR beautifully rendered adorable baby dinosaurs. EXACTLY one entire animal centered in each quadrant, each disconnected. All four are plump, laughing with small open mouth, tiny blush, gentle eyes with two white catchlights, playful action poses, super-readable rounded silhouettes, rich dark plum outline around each, warm hand painted highlights and subtle painted texture, playful polished 2D children's storybook sticker illustration. \nTop left at x=25% y=25%: a sunny amber yellow baby Parasaurolophus with long curved back-swept red head crest, cream tummy, standing on hind legs waving.\nTop right x=75% y=25%: a seafoam turquoise baby Ankylosaurus on four legs, bright cobalt bumpy shell and a round club at tip of its tail. \nBottom left x=25% y=75%: a raspberry pink baby Spinosaurus with long rounded crocodile snout and a big purple and tangerine striped fan sail on its back, lifting one leg.\nBottom right x=75% y=75%: a violet baby Velociraptor with fluffy lilac feathers, small head tuft, wing-like feathered arms spread and curled tail, bounding.\nShow all from near frontal three quarter view. Every sprite isolated on alpha. Leave a clean transparent gutter along x=50% and y=50%, and leave clear padding inside each cell, fit all tails, feet, crests. No backgrounds, floor, base, shadows on ground, border, lettering, objects or decorations. No grids visible."
+  },
+  "icon": {
+    "path": "installer/DinoStoryGarden.ico",
+    "sha256": "b7ee774738ae02abedc8c6faf7b3057890dd5d8691172c64cc701f57732f1bc6",
+    "originalPNG": "1f96c19ed79fe637a0a174fbf74166488c5055c1e5b2f8e4756750a94fd452c1",
+    "conversion": "System.Drawing, high-quality bicubic, ten 32-bit ICO sizes, 16 to 256 px",
+    "prompt": "Create one final premium app icon for a dinosaur storybook game for toddlers, square PNG, transparent outside the icon. Single oversized close-up original smiling emerald-green baby T. rex with round big cocoa eyes, bright specular highlights, pale golden muzzle, small orange dorsal ridges and rosy cheeks, one tiny rounded tooth, facing right in three-quarter view with both eyes visible. He is popping up from the two cream white pages of a small wide open coral-bound storybook at the bottom edge. Framed on a rich deep blue-teal rounded square tile with a fine mint rim and a single yellow four-point sparkle. The head dominates over 75 percent of the tile; recognizable silhouette even very small at 24px. Tile fills canvas almost edge-to-edge. Soft dimensional gouache and polished cartoon shading with inked dark outlines, sunny top-left light, clean bold color blocks, warm and charming. No text, no numbers, no other animals, no scenery or mockup. Exactly one straight-on flat app icon, crisp edges, no background beyond rounded tile."
+  }
+}

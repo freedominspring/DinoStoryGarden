@@ -256,6 +256,44 @@
       }
     }
 
+    // Procedural effects share the Garden limiter, mute and pause teardown.
+    // Keep a fast held toss from queuing a stack of identical voices.
+    toss() {
+      if(!this.cue('toss',.09)) return;
+      const t=this.context.currentTime;
+      this.swish(t,.105,.065,520,1700);
+      this.tone(182,t,.13,.26,'sine',590);
+    }
+    munch(index=0) {
+      if(!this.cue('munch',.055)) return;
+      const t=this.context.currentTime, f=210+Math.abs(index|0)%8*21;
+      this.swish(t,.054,.085,3400,770);
+      this.tone(f*1.35,t,.085,.23,'triangle',f*.62);
+      this.swish(t+.083,.073,.08,1850,390);
+      this.tone(f,t+.091,.12,.26,'sine',f*.7);
+    }
+    dino(index=0) {
+      if(!this.cue('call',.21)) return;
+      const t=this.context.currentTime, i=Math.abs(index|0)%8;
+      // Small, rounded chirrups with individual range, contour and rhythm.
+      const low=[169,201,232,139,382,181,326,438][i];
+      const high=low*[1.38,1.8,1.56,1.42,2,1.2,1.5,1.68][i];
+      for(let j=0;j<2+(i%3===1);j++){
+        const at=t+j*(.122+.012*(i%4));
+        this.tone(j%2?high:low,at,.13,.17,'sine',j%2?low:high);
+        this.tone(low*2.02,at,.083,.053,'triangle',high*2);
+      }
+    }
+    parade() {
+      if(!this.cue('parade',.9)) return;
+      const t=this.context.currentTime;
+      for(let j=0;j<6;j++){
+        const at=t+j*.044;
+        this.tone(320+65*j,at,.116,.125,'sine',680+j*140);
+        this.swish(at,.062,.035,1550,420);
+      }
+    }
+
     page() {
       if (!this.canPlay()) return;
       const now = this.context.currentTime;
