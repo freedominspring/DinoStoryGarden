@@ -8,6 +8,7 @@ $Action,$TargetPath,$InstanceId,$IncludeSource,$SourceTarget,$Desktop,$ResultPat
 if($Action -eq 'second'){$Action='Install'}
 $identity='DinoStoryGarden.Windows.v1'
 $baseRegistry='HKCU:\Software\DinoStoryGarden\Instances'
+$fixture=$env:DINO_SETUP_FIXTURE
 $report=[ordered]@{action=$Action;instanceId=$InstanceId;target=$TargetPath;version=$ReleaseVersion;sourceCommit=$SourceCommit;success=$false;preserved=@();removed=@();written=@()}
 $transaction=[guid]::NewGuid().ToString('N')
 $changes=New-Object 'Collections.Generic.List[object]'
@@ -242,6 +243,15 @@ function Invoke-Action{
   $shortName='Dino Story Garden ('+$prefix+')'
   $menu=[Environment]::GetFolderPath('Programs')
   $desktopFolder=[Environment]::GetFolderPath('DesktopDirectory')
+  if($fixture){
+    $uninstallRegistry="HKCU:\Software\DinoStoryGarden\Fixtures\$fixtureId\Uninstall\DinoStoryGarden-$InstanceId"
+    $menu=Join-Path $fixture 'Programs'
+    $desktopFolder=Join-Path $fixture 'Desktop'
+    foreach($dir in $menu,$desktopFolder){
+      Assert-NoReparse $dir
+      [void][IO.Directory]::CreateDirectory($dir)
+    }
+  }
   $gardenLink=Join-Path $menu ($shortName+'.lnk')
   $safariLink=Join-Path $menu ('Cretaceous Safari ('+$prefix+').lnk')
   $desktopLink=Join-Path $desktopFolder ($shortName+'.lnk')
@@ -429,6 +439,23 @@ function Remove-RollbackFiles{
 }
 
 try{
+  # Opt-in for disposable integration tests. Never fall back to production
+  # registration or shortcuts when a fixture is set.
+  if($fixture){
+    if($fixture -cnotmatch '^D:\\.+\\work\\setup-fixtures\\([0-9a-f]{32})$'){throw 'Invalid test fixture.'}
+    $fixtureId=$Matches[1]
+    if((Full $fixture) -ne $fixture -or !(Test-Path -LiteralPath $fixture -PathType Container)){throw 'Missing test fixture.'}
+    Assert-NoReparse $fixture
+    $baseRegistry="HKCU:\Software\DinoStoryGarden\Fixtures\$fixtureId\Instances"
+    $paths=@($env:LOCALAPPDATA,$env:TEMP,$env:TMP)
+    if($Action -ne 'source'){$paths+=$TargetPath}
+    if($IncludeSource -eq '1'){$paths+=$SourceTarget}
+    if($ResultPath){$paths+=$ResultPath}
+    foreach($path in $paths){
+      if(!(Inside $fixture (Full $path)) -or $path -eq $fixture){throw 'Destination outside test fixture.'}
+      Assert-NoReparse $path
+    }
+  }
   $lock=[Threading.Mutex]::new($false,'Local\DinoStoryGarden-Installer')
   try{$locked=$lock.WaitOne(0)}catch [Threading.AbandonedMutexException]{$locked=$true}
   if(!$locked){throw 'Another Dino Story Garden setup is running. Wait for it to finish and try again.'}

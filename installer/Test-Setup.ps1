@@ -1,8 +1,12 @@
-param([Parameter(Mandatory=$true)][string]$Setup,[string]$TestRoot=(Join-Path (Split-Path $PSScriptRoot -Parent) 'work\installer-qa'))
+param([Parameter(Mandatory=$true)][string]$Setup,[string]$TestRoot=(Join-Path (Split-Path $PSScriptRoot -Parent) 'work\setup-fixtures'))
 $ErrorActionPreference='Stop'
 $Setup=(Resolve-Path -LiteralPath $Setup).Path
 if($TestRoot -notmatch '^[Dd]:\\'){throw 'Use an isolated QA folder on D.'}
-$run=Join-Path $TestRoot ([guid]::NewGuid().ToString('N').Substring(0,16))
+if($TestRoot -notmatch '\\work\\setup-fixtures$'){throw 'Use the work\setup-fixtures directory.'}
+$fixtureId=[guid]::NewGuid().ToString('N')
+$run=Join-Path $TestRoot $fixtureId
+$instances="HKCU:\Software\DinoStoryGarden\Fixtures\$fixtureId\Instances"
+if(Test-Path -LiteralPath $instances){throw 'Fixture registration conflict.'}
 New-Item -ItemType Directory -Path $run -Force | Out-Null
 $data=Join-Path $run 'User data'
 $temp=Join-Path $run 'Temporary'
@@ -38,6 +42,7 @@ function Invoke-Setup([string[]]$Options,[string]$Label){
   $info.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden
   $info.FileName=$Setup
   $info.Arguments=($parameters -join ' ')
+  $info.EnvironmentVariables['DINO_SETUP_FIXTURE']=$run
   $info.EnvironmentVariables['LOCALAPPDATA']=$data
   $info.EnvironmentVariables['TEMP']=$temp
   $info.EnvironmentVariables['TMP']=$temp
@@ -54,7 +59,7 @@ try{
   $neighbor=Join-Path $run 'Neighbor.txt'
   'unrelated neighbor' | Set-Content -LiteralPath $neighbor
   $neighborHash=Hash $neighbor
-  $r=Invoke-Setup @('/MODE=second','/SOURCE=1',('/SOURCETARGET="'+$sourceFolder+'"'),('/TARGET="'+$first+'"')) 'fresh'
+  $r=Invoke-Setup @('/MODE=install','/DESKTOP=1','/SOURCE=1',('/SOURCETARGET="'+$sourceFolder+'"'),('/TARGET="'+$first+'"')) 'fresh'
   Assert ($r.exit -eq 0) 'Fresh per-user install succeeds'
   $manifest=Get-Content -LiteralPath (Join-Path $first 'installation.json') -Raw | ConvertFrom-Json
   $id=$manifest.instanceId
@@ -64,11 +69,11 @@ try{
   Check-Links $manifest
   Assert ((Test-Path -LiteralPath (Join-Path $first 'DinoStoryGarden.ico'))) 'Game icon installed'
   Assert ($manifest.profilePath.StartsWith($data+'\',[StringComparison]::OrdinalIgnoreCase)) 'Only an isolated QA profile is used'
-  $countBefore=@(Get-ChildItem -LiteralPath 'HKCU:\Software\DinoStoryGarden\Instances').Count
+  $countBefore=@(Get-ChildItem -LiteralPath $instances).Count
   $r=Invoke-Setup @('/MODE=source',('/SOURCETARGET="'+$sourceOnly+'"')) 'source-only'
   Assert ($r.exit -eq 0 -and !(Test-Path -LiteralPath (Join-Path $sourceOnly 'installation.json'))) 'Source-only extraction succeeds without game installation'
   Check-Source $sourceOnly $manifest.sourceCommit
-  Assert (@(Get-ChildItem -LiteralPath 'HKCU:\Software\DinoStoryGarden\Instances').Count -eq $countBefore) 'Source-only extraction creates no registration'
+  Assert (@(Get-ChildItem -LiteralPath $instances).Count -eq $countBefore) 'Source-only extraction creates no registration'
   $r=Invoke-Setup @('/MODE=source',('/SOURCETARGET="'+$sourceOnly+'"')) 'source-conflict'
   Assert ($r.exit -ne 0) 'An existing source snapshot cannot be overwritten'
   $r=Invoke-Setup @() 'no-selection'
@@ -134,7 +139,7 @@ try{
   Assert (Test-Path -LiteralPath (Join-Path $sourceFolder 'game\core.js')) 'Uninstall preserves unmodified source dependencies and the development tree'
   Assert (Test-Path -LiteralPath (Join-Path $profile 'qa-save.txt')) 'Uninstall preserves external saves'
   Assert (Test-Path -LiteralPath (Join-Path $second 'Game\index.html')) 'Uninstall leaves the independent second copy intact'
-  Assert (!(Test-Path -LiteralPath ('HKCU:\Software\DinoStoryGarden\Instances\'+$id))) 'Only selected instance registration removed'
+  Assert (!(Test-Path -LiteralPath (Join-Path $instances $id))) 'Only selected instance registration removed'
   $twoManifest=Join-Path $second 'installation.json'
   $manifestBytes=[IO.File]::ReadAllBytes($twoManifest)
   Add-Content -LiteralPath $twoManifest -Value ' '

@@ -48,7 +48,26 @@ Var ResultPath
 Var Parameters
 Var CommandMode
 Var DirectoryOverride
-!define REGISTRY "Software\DinoStoryGarden\Instances"
+Var RegistryBase
+Var FixtureId
+!define REGISTRY "$RegistryBase"
+!macro SelectRegistry
+  StrCpy $RegistryBase "Software\DinoStoryGarden\Instances"
+  ReadEnvStr $0 DINO_SETUP_FIXTURE
+  StrCpy $FixtureId ""
+  ${If} $0 != ""
+    ${GetFileName} "$0" $FixtureId
+    StrCpy $RegistryBase "Software\DinoStoryGarden\Fixtures\$FixtureId\Instances"
+  ${EndIf}
+!macroend
+!define MUI_CUSTOMFUNCTION_GUIINIT MarkFixture
+Function MarkFixture
+  ${If} $FixtureId != ""
+    GetDlgItem $0 $HWNDPARENT 1028
+    SendMessage $0 ${WM_SETTEXT} 0 "STR:[fixture $FixtureId]"
+    SendMessage $HWNDPARENT ${WM_SETTEXT} 0 "STR:Dino Story Garden ${RELEASE_VERSION} [fixture $FixtureId]"
+  ${EndIf}
+FunctionEnd
 !define MUI_ABORTWARNING
 !insertmacro MUI_PAGE_WELCOME
 Page custom ActionPage ActionLeave
@@ -72,6 +91,7 @@ FunctionEnd
 
 Function .onInit
   SetShellVarContext current
+  !insertmacro SelectRegistry
   InitPluginsDir
   SetOutPath "$PLUGINSDIR"
   File /oname=worker.ps1 "${WORKER_FILE}"
@@ -385,6 +405,7 @@ SectionEnd
 
 Function un.onInit
   SetShellVarContext current
+  !insertmacro SelectRegistry
   InitPluginsDir
   ${GetParameters} $Parameters
   ${GetOptions} $Parameters "/RESULT=" $ResultPath

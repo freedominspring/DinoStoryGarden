@@ -14,13 +14,13 @@ if(-not $SkipAndroid){
  if($LASTEXITCODE -ne 0){throw 'Delivery archive validation failed.'}
 }
 if($BuildOnly){Write-Output 'Release files built. Run final QA and verify-release.cjs before record-release.cjs.';exit}
-& (Join-Path $repoRoot 'installer/Test-Setup.ps1') -Setup (Join-Path $repoRoot 'outputs/DinoStoryGarden-Setup-latest.exe') -TestRoot (Join-Path $repoRoot 'work/release-stage/windows-qa')
+& (Join-Path $repoRoot 'installer/Test-Setup.ps1') -Setup (Join-Path $repoRoot 'outputs/DinoStoryGarden-Setup-latest.exe') -TestRoot (Join-Path $repoRoot 'work/setup-fixtures')
 if($LASTEXITCODE -ne 0){throw 'Windows setup lifecycle verification failed.'}
 if($SkipAndroid){Write-Output 'Windows setup built and tested. Android/automatic combined backup skipped; do not publish a stale APK.';exit}
 if(-not $AndroidSerial){throw 'Supply -AndroidSerial for final native verification, or use -BuildOnly and verify the artifacts separately before backup.'}
 & (Join-Path $repoRoot 'android/test-native.ps1') -Serial $AndroidSerial -ResultsDirectory (Join-Path $repoRoot 'work/release-stage/android-qa')
 if($LASTEXITCODE -ne 0){throw 'Android native verification failed.'}
-$windowsSummary=(Get-ChildItem -LiteralPath (Join-Path $repoRoot 'work/release-stage/windows-qa') -Filter summary.json -Recurse -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
+$windowsSummary=(Get-ChildItem -LiteralPath (Join-Path $repoRoot 'work/setup-fixtures') -Filter summary.json -Recurse -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
 & $Node (Join-Path $PSScriptRoot 'verify-release.cjs') $windowsSummary (Join-Path $repoRoot 'work/release-stage/android-qa/results.json')
 if($LASTEXITCODE -ne 0){throw 'Artifact verification failed.'}
 & $Node (Join-Path $PSScriptRoot 'record-release.cjs')
