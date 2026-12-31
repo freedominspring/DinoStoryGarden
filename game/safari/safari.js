@@ -5,8 +5,10 @@
  const ROUTES=[{name:'Fern Valley',duration:120,speed:7.2,spawn:6.4,closing:1.5,goal:12,tint:0xc5ddbd},{name:'River Rush',duration:150,speed:8.5,spawn:5.0,closing:2.0,goal:22,tint:0xbddad3},{name:'Golden Crater',duration:180,speed:9.4,spawn:4.1,closing:2.45,goal:32,tint:0xe5cfaa}];
  const FOODS=[{name:'Leaves',color:0x9acb6b,css:'#b6e186'},{name:'Berries',color:0xe494aa,css:'#ffc0cd'},{name:'Protein bites',color:0xefbb70,css:'#ffdb97'}];
  const TYPES=[{id:'triceratops',name:'Triceratops',food:0,height:1.5,fact:'Triceratops means three-horned face.'},{id:'ankylosaurus',name:'Ankylosaurus',food:1,height:1.05,fact:'Ankylosaurus had bony armor and a heavy tail.'},{id:'trex',name:'T. rex',food:2,height:2.3,fact:'T. rex lived near the end of the Cretaceous.'}];
- const SAVE='dino-cretaceous-run-v1';let saved={best:[0,0,0],journal:[],assist:true,sound:true};
- try{const x=JSON.parse(localStorage.getItem(SAVE));if(x){saved.best=[0,1,2].map(i=>Math.max(0,Number(x.best?.[i])||0));saved.journal=Array.isArray(x.journal)?x.journal.filter(id=>TYPES.some(t=>t.id===id)):[];saved.assist=x.assist!==false;saved.sound=x.sound!==false;}}catch(_){}
+ const SAVE='dino-cretaceous-run-v1';let saved={best:[0,0,0],journal:[],assist:true,sound:true,stickSpeed:1,stickZone:0.15};
+ try{const x=JSON.parse(localStorage.getItem(SAVE));if(x){saved.best=[0,1,2].map(i=>Math.max(0,Number(x.best?.[i])||0));saved.journal=Array.isArray(x.journal)?x.journal.filter(id=>TYPES.some(t=>t.id===id)):[];saved.assist=x.assist!==false;saved.sound=x.sound!==false;
+  if([0.75,1,1.35].includes(x.stickSpeed))saved.stickSpeed=x.stickSpeed;
+  if([0.1,0.15,0.32].includes(x.stickZone))saved.stickZone=x.stickZone;}}catch(_){}
  const persist=()=>{try{localStorage.setItem(SAVE,JSON.stringify(saved));}catch(_){}};
  let renderer;try{renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});}catch(e){$('loading').hidden=true;$('error').hidden=false;$('errorText').textContent='This safari needs WebGL 2. Try opening it in Microsoft Edge or Chrome with graphics acceleration enabled.';return;}
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
@@ -50,6 +52,16 @@
  }
  const audio=new AudioBank();
  const input=new window.SafariInput({canvas,onAction:handleAction,onAim:()=>{}});
+ // Keep Safari's original aiming response until the player changes it.
+ function applySticks(){
+  input.stickSpeed=saved.stickSpeed; input.deadZone=saved.stickZone;
+  $('stickSpeed').textContent='Stick: '+Math.round(input.stickSpeed*100)+'%';
+  $('stickZone').textContent='Dead zone: '+Math.round(input.deadZone*100)+'%';
+ }
+ for(const [key,choices] of [['stickSpeed',[0.75,1,1.35]],['stickZone',[0.1,0.15,0.32]]]){
+  $(key).onclick=()=>{saved[key]=choices[(choices.indexOf(saved[key])+1)%choices.length];applySticks();persist();};
+ }
+ applySticks();
  function visibleButtons(){return [...document.querySelectorAll('.menu-btn')].filter(b=>b.offsetParent!==null&&!b.disabled);}
  function handleAction(action,p){
   if(action==='disconnect'&&state==='play'){pause('A controller disconnected. Reconnect it, then press A to continue.');return;}

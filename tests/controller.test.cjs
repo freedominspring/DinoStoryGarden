@@ -176,3 +176,25 @@ test('Windows keeps overlay intact and tuning persists independently of Garden p
   assert.equal(invalid.api.calibrateAxis(1), 1);
   assert.equal(invalid.api.calibrateAxis(.15), 0);
 });
+
+test('Safari calibration filters drift on both sticks and keeps keyboard aiming independent', () => {
+  const SafariInput = require('../game/safari/input.js');
+  function sample({zone=.15, speed=1, x=0, keyboard=false, right=false}) {
+    const input=new SafariInput();
+    input.deadZone=zone;
+    input.stickSpeed=speed;
+    input._pads=()=>[{id:'simulated',index:0,connected:true,buttons:[],axes:right?[0,0,x,0]:[x,0,0,0]}];
+    input.update(0);
+    input.setPlaying(true);
+    if(keyboard) input.keys.add('KeyD');
+    input.update(.1);
+    const position=input.getPlayer(0).aimX;
+    input.destroy();
+    return position;
+  }
+  assert.equal(sample({x:.14}),0);
+  assert.equal(sample({x:.3,zone:.32,right:true}),0);
+  assert.ok(sample({x:.14,zone:.1})>0);
+  assert.ok(sample({x:.5,speed:1.35,right:true})>sample({x:.5,speed:.75}));
+  assert.equal(sample({keyboard:true,speed:.75}),sample({keyboard:true,speed:1.35}));
+});

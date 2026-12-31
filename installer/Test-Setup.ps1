@@ -78,7 +78,7 @@ try{
   Assert ($r.exit -ne 0) 'An existing source snapshot cannot be overwritten'
   $r=Invoke-Setup @() 'no-selection'
   Assert ($r.exit -ne 0) 'Existing copies cannot be changed without an explicit mode'
-  Assert (@($manifest.shortcuts).Count -eq 2) 'Both game modes have instance-specific Start menu shortcuts'
+  Assert (@($manifest.shortcuts).Count -eq 3) 'Two instance-specific Start menu links and the requested desktop shortcut'
   $profile=$manifest.profilePath
   New-Item -ItemType Directory -Path $profile -Force | Out-Null
   'qa save retained' | Set-Content -LiteralPath (Join-Path $profile 'qa-save.txt')

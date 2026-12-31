@@ -102,6 +102,10 @@ Use only isolated destinations for installer QA and a disposable seeded emulator
 - Record unresolved tests precisely. `scripts/verify-release.cjs` checks the two automated receipts. The backup writer additionally expects a local reviewed acceptance file under the release stage, keyed to the exact commit and hashes. Keep it and raw QA logs private. Publish reviewed artifacts only. Read back every download and compare SHA-256.
 - Use `git revert` for corrections and give the fix a new version. Keep published tags immutable. Preserve the old installation, save profiles and signing continuity. Never commit private evidence, raw conversations or station-specific backups.
 
+## Safari controller calibration
+
+The Safari menu cycles stick speed through 75%, 100% and 135% and radial dead zone through 10%, 15% and 32%. Both sticks and both players use the chosen values. The original defaults of 100% and 15% preserve existing profiles. Keep changes inside the Safari save and leave the Garden and Picnic profiles independent. Test by moving each stick slowly away from center, then sweeping to full travel. Change settings, reload the menu, connect two pads, pull a pad during a route, resume and confirm the remaining player keeps the original side. Mouse and touch use screen coordinates. Keyboard movement retains its original speed.
+
 ## Historical source map
 
 The two historical tags use sanitized publication revisions. Original private source commits are listed below so that provenance fields inside older artifacts can be interpreted. They are identifiers, not extra branches to fetch. Code, assets, tests and installer logic retain their original bytes apart from line-ending conversion. Sanitization removed local paths and internal instructions, and replaced a machine-specific backup setting with an environment variable.

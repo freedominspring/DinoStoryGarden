@@ -23,13 +23,13 @@
     if (typeof button === 'number') return button > (index === 6 || index === 7 ? 0.2 : 0.5);
     return !!button && (button.pressed || Number(button.value) > (index === 6 || index === 7 ? 0.2 : 0.5));
   }
-  function axisPair(pad, offset) {
+  function axisPair(pad, offset, deadZone) {
     const axes = pad.axes || [];
     let x = Number.isFinite(axes[offset]) ? clamp(axes[offset], -1, 1) : 0;
     let y = Number.isFinite(axes[offset+1]) ? clamp(axes[offset+1], -1, 1) : 0;
     const length = Math.hypot(x, y);
-    if (length <= 0.15) return {x:0,y:0};
-    const radial = clamp((length - 0.15) / 0.85, 0, 1);
+    if (length <= deadZone) return {x:0,y:0};
+    const radial = clamp((length - deadZone) / (1 - deadZone), 0, 1);
     const response = 0.65 * radial + 0.35 * radial * radial * radial;
     return {x:x/length*response, y:y/length*response};
   }
@@ -50,6 +50,8 @@
       this.destroyed = false;
       this.epoch = 0;
       this.aimSpeed = 1.45;
+      this.deadZone = 0.15;
+      this.stickSpeed = 1;
       this.listeners = [];
       this._listen(root, 'keydown', e => this._keyDown(e));
       this._listen(root, 'keyup', e => this._keyUp(e));
@@ -239,7 +241,7 @@
               }
             }
             if(this.playing && this.epoch===before) {
-              const right=axisPair(pad,2),left=axisPair(pad,0);
+              const right=axisPair(pad,2,this.deadZone),left=axisPair(pad,0,this.deadZone);
               stick=Math.hypot(right.x,right.y)>0?right:left;
               padFire=held(0)||held(7);precision=held(6);
             }
@@ -256,7 +258,7 @@
         const length=Math.hypot(dx,dy);if(length>1){dx/=length;dy/=length;}
         precision=precision || (player===0 && (this._held('ShiftLeft')||this._held('ShiftRight')));
         p.precision=precision;
-        const speed=this.aimSpeed*(precision?.32:1);
+        const speed=this.aimSpeed*(precision?.32:1)*((kx||ky)?1:this.stickSpeed);
         this._setAim(player,p.aimX+dx*speed*dt,p.aimY+dy*speed*dt);
         p.fire=padFire||any(map.fire)||[...this.pointers.values()].some(pointer=>pointer.player===player);
       }
