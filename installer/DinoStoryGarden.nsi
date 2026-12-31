@@ -315,6 +315,7 @@ Function SourcePage
   Pop $0
   ${NSD_CreateDirRequest} 0 48u 77% 15u "$SourceTarget"
   Pop $SourceEdit
+  ${NSD_OnChange} $SourceEdit SourceChanged
   ${NSD_CreateBrowseButton} 79% 47u 21% 17u "Browse..."
   Pop $Browse
   ${NSD_OnClick} $Browse BrowseSource
@@ -332,14 +333,22 @@ Function BrowseSource
   ${EndIf}
 FunctionEnd
 
+; Mirror edits while the control is live. On some systems the edit handle
+; cannot be read reliably when advancing from the directory wizard.
+Function SourceChanged
+  Pop $0
+  ${NSD_GetText} $0 $SourceTarget
+FunctionEnd
+
 Function SourceLeave
-  ${NSD_GetText} $SourceEdit $SourceTarget
   ${If} $SourceTarget == ""
+    MessageBox MB_OK|MB_ICONINFORMATION "Enter the path of a new source folder."
     Abort
   ${EndIf}
-  IfFileExists "$SourceTarget" 0 +3
+  ${If} ${FileExists} "$SourceTarget"
     MessageBox MB_OK|MB_ICONINFORMATION "Choose a new folder. This destination already exists."
     Abort
+  ${EndIf}
 FunctionEnd
 
 Function ReviewPage
